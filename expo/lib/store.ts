@@ -1,13 +1,23 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import type { Plan } from "./plan";
 import type { Units, Workout, WorkoutType } from "./workouts";
 
 const KEY = "cairn.v1";
 
-export type State = { loaded: boolean; workouts: Workout[]; units: Units; lastType: WorkoutType };
+export type State = {
+  loaded: boolean;
+  workouts: Workout[];
+  units: Units;
+  lastType: WorkoutType;
+  goal: string;
+  daysPerWeek: number;
+  /** The last suggested week, kept so it is there when the person comes back. */
+  plan: Plan | null;
+};
 
-let state: State = { loaded: false, workouts: [], units: "imperial", lastType: "hike" };
+let state: State = { loaded: false, workouts: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -94,4 +104,12 @@ export const hasWorkout = (id: string) => state.workouts.some((w) => w.id === id
 export function addImported(list: Workout[]) {
   const fresh = list.filter((w) => !hasWorkout(w.id));
   if (fresh.length) set({ workouts: [...fresh, ...state.workouts] });
+}
+
+export function setGoal(goal: string, daysPerWeek: number) {
+  set({ goal, daysPerWeek });
+}
+
+export function setPlan(plan: Plan | null) {
+  set({ plan });
 }

@@ -1,0 +1,41 @@
+// lovable-skill: expo-backend-api@14. Generated from src/routes/api/public/ by `bun run gen:api`; do not edit.
+import { api, setTokenProvider } from "./lovable-api";
+import { getAccessToken } from "./api-auth";
+
+export { ApiError } from "./lovable-api";
+
+setTokenProvider(getAccessToken);
+
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
+export interface SuggestTrainingWeekInput {
+  goal: string;
+  daysPerWeek: number;
+  units: "imperial" | "metric";
+  /**
+   * @maxItems 40
+   */
+  workouts: {
+    date: string;
+    kind: "hike" | "weights" | "treadmill" | "stairs";
+    summary: string;
+  }[];
+}
+export interface SuggestTrainingWeekOutput {
+  overview: string;
+  days: {
+    day: string;
+    activity: string;
+    title: string;
+    details: string;
+    minutes: number;
+  }[];
+}
+export function suggestTrainingWeek(input: SuggestTrainingWeekInput): Promise<SuggestTrainingWeekOutput> {
+  return api.post<SuggestTrainingWeekOutput>(`/api/public/training-week`, input);
+}

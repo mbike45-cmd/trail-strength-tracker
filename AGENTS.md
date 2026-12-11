@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- The phone reaches the server only through operations declared with `apiHandlers` under `src/routes/api/public/` and the generated `expo/lib/api.gen.ts` (run `bun run gen:api` after changing one).
+- AI Gateway calls live in `src/lib/*.server.ts`, use the `@lovable.dev/ai-gateway` stream functions, and sit behind a signed-in operation. Why: each call spends AI credits, so no open endpoint.
+- An account (email and password, Lovable Cloud) is required only for AI features; logging and import must keep working signed out. Any account feature keeps the in-app delete (`deleteAccount`) and the privacy text in `expo/app/account.tsx` current.
+- What is shared with the model is built in `expo/lib/plan.ts` (`historyForPlan`): own workouts only, no examples, no notes.

@@ -1,4 +1,5 @@
 import { Link, Stack, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,7 +10,8 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
 import { clearExamples, restoreWorkouts, setUnits, useStore } from "@/lib/store";
-import { space } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
   dayLabel,
@@ -88,7 +90,8 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 export default function Home() {
-  const { workouts, units, loaded } = useStore();
+  const { workouts, units, loaded, plan, goal } = useStore();
+  const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -140,7 +143,24 @@ export default function Home() {
           paddingTop: space.stack,
           paddingBottom: insets.bottom + 120,
         }}
-        ListHeaderComponent={<WeekBlock week={weekSummary(workouts, now)} units={units} today={(now.getDay() + 6) % 7} />}
+        ListHeaderComponent={
+          <View className="gap-item">
+            <WeekBlock week={weekSummary(workouts, now)} units={units} today={(now.getDay() + 6) % 7} />
+            <Link href="/plan" asChild>
+              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
+                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+                  <View className="flex-1">
+                    <Text className="text-[17px] font-semibold">{plan ? "Your training week" : "Plan my week"}</Text>
+                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
+                      {plan ? goal : "A suggested week from your goal and recent workouts"}
+                    </Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
+                </View>
+              </Pressable>
+            </Link>
+          </View>
+        }
         ListEmptyComponent={
           loaded ? (
             <Text className="mt-group text-center text-[15px] text-muted-foreground">

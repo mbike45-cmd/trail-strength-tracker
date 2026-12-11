@@ -1,0 +1,151 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "suggestTrainingWeek",
+      "method": "POST",
+      "path": "/api/public/training-week",
+      "file": "src/routes/api/public/training-week.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "daysPerWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "imperial",
+              "metric"
+            ]
+          },
+          "workouts": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hike",
+                    "weights",
+                    "treadmill",
+                    "stairs"
+                  ]
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 400
+                }
+              },
+              "required": [
+                "date",
+                "kind",
+                "summary"
+              ]
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "daysPerWeek",
+          "units",
+          "workouts"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "overview": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "activity": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "day",
+                "activity",
+                "title",
+                "details",
+                "minutes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "overview",
+          "days"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/training-week.ts": "sha256:ab797bbea995226c6005c929f5fe76707be3c24694b073df9308eb686e3abb5d",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/training-week.server.ts": "sha256:ed04a62580d5826832dbac9231747fd3bad4adccd0c06fcd746d93930742f6cb",
+    "src/routes/api/public/account.ts": "sha256:636b182aea5496e50e6f551e38a30c808fbe9ca331578a588c9a2688449fbc3a",
+    "src/routes/api/public/training-week.ts": "sha256:1a0fd7b57738d24c65aba7ab2ddf14e4535e6d7a4e60fcad3d4f2c0889f25183",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

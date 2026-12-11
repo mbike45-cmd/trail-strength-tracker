@@ -66,3 +66,21 @@ test("a hike from the phone's health data keeps its distance, climb and time", (
   expect(fromHealthSession({ ...session, exerciseType: 81 })?.type).toBe("weights");
   expect(fromHealthSession({ ...session, exerciseType: 8 })).toBeUndefined();
 });
+
+import { historyForPlan } from "./plan";
+
+test("the shared history is the person's own last four weeks, newest first, without examples or notes", () => {
+  const now = new Date(2026, 11, 10, 12);
+  const at = (d: number) => new Date(2026, 11, d, 9).toISOString();
+  const list: Workout[] = [
+    { id: "a", minutes: 60, notes: "private note", type: "hike", date: at(5), trail: "Ridge", location: "", miles: 4, gainFeet: 900, difficulty: "hard" },
+    { id: "b", minutes: 50, notes: "", type: "weights", date: at(9), name: "", exercises: [{ name: "Squat", sets: [{ reps: 5, lb: 185 }, { reps: 5, lb: 195 }] }] },
+    { id: "c", minutes: 30, notes: "", type: "treadmill", date: new Date(2026, 9, 1).toISOString(), miles: 2, inclinePct: 0, calories: 0 },
+    { id: "d", minutes: 30, notes: "", type: "treadmill", date: at(8), miles: 2, inclinePct: 0, calories: 0, sample: true },
+  ];
+  const shared = historyForPlan(list, "imperial", now);
+  expect(shared.map((s) => s.kind)).toEqual(["weights", "hike"]);
+  expect(shared[0]).toEqual({ date: "2026-12-09", kind: "weights", summary: "50m, Squat 2×5 @ 195 lb" });
+  expect(shared[1]?.summary).toBe("1h, 4 mi, 900 ft gain, hard");
+  expect(JSON.stringify(shared)).not.toContain("private note");
+});
