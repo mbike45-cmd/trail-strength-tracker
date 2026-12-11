@@ -16,6 +16,12 @@ export const TrainingWeekInput = z.object({
     .max(40),
 });
 
+// One thing to do in a day's workout: an exercise, a segment or a stretch of trail, with its numbers.
+export const TrainingStep = z.object({
+  name: z.string(),
+  detail: z.string(),
+});
+
 export const TrainingDay = z.object({
   day: z.string(),
   // "rest" or one of the activities the app tracks, as plain text so a new kind never breaks an installed build.
@@ -23,6 +29,8 @@ export const TrainingDay = z.object({
   title: z.string(),
   details: z.string(),
   minutes: z.number(),
+  // The specific workout for the day, in order; empty on a rest day. Added after the first builds, which ignore it.
+  steps: z.array(TrainingStep),
 });
 
 export const TrainingWeek = z.object({

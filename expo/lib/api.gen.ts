@@ -34,6 +34,10 @@ export interface SuggestTrainingWeekOutput {
     title: string;
     details: string;
     minutes: number;
+    steps: {
+      name: string;
+      detail: string;
+    }[];
   }[];
 }
 export function suggestTrainingWeek(input: SuggestTrainingWeekInput): Promise<SuggestTrainingWeekOutput> {

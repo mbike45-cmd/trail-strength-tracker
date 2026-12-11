@@ -1,12 +1,14 @@
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Group, useHeader, WorkoutIcon } from "@/components/form";
 import { HeaderActions, Stepper } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { ApiError, suggestTrainingWeek } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -14,6 +16,7 @@ import { BackendUnavailableError } from "@/lib/lovable-api";
 import { historyForPlan, type PlanDay } from "@/lib/plan";
 import { setGoal, setPlan, useStore } from "@/lib/store";
 import { useSession } from "@/lib/supabase-auth";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { formatDuration, type WorkoutType } from "@/lib/workouts";
 
@@ -30,10 +33,17 @@ function problemFor(error: unknown): string {
   return "Your plan couldn't be made. Check your connection and try again.";
 }
 
-function DayRow({ d }: { d: PlanDay }) {
+function DayRow({ d, onEdit }: { d: PlanDay; onEdit: () => void }) {
+  const c = useThemeColors();
   const rest = !isKind(d.activity);
+  const steps = d.steps ?? [];
   return (
-    <View className="flex-row gap-item px-inset py-item">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Edit ${d.day}: ${d.title}`}
+      onPress={onEdit}
+      className="flex-row gap-item px-inset py-item active:bg-secondary"
+    >
       {isKind(d.activity) ? <WorkoutIcon type={d.activity} /> : <View className="h-[40px] w-[40px] rounded-full bg-secondary" />}
       <View className="flex-1">
         <View className="flex-row items-baseline gap-stack">
@@ -46,8 +56,27 @@ function DayRow({ d }: { d: PlanDay }) {
             {d.details}
           </Text>
         ) : null}
+        {steps.length ? (
+          <View className="mt-item gap-stack">
+            {steps.map((step, i) => (
+              <View key={`${i}-${step.name}`}>
+                <Text className="text-[15px] font-semibold" style={{ lineHeight: 20 }}>
+                  {step.name}
+                </Text>
+                {step.detail ? (
+                  <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
+                    {step.detail}
+                  </Text>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        ) : null}
       </View>
-    </View>
+      <View className="justify-center">
+        <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -58,6 +87,7 @@ export default function PlanScreen() {
   const insets = useSafeAreaInsets();
   const header = useHeader();
   const c = useThemeColors();
+  const toast = useToast();
   const [goal, setGoalText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -81,8 +111,11 @@ export default function PlanScreen() {
     setProblem("");
     try {
       const week = await suggestTrainingWeek({ goal: trimmed, daysPerWeek: store.daysPerWeek, units: store.units, workouts: shared });
+      const previous = store.plan;
       setPlan({ ...week, goal: trimmed, createdAt: new Date().toISOString() });
       success();
+      // A new week replaces the old one and any edits made to it, so it can be brought back.
+      if (previous) toast.show({ message: "New week ready", action: { label: "Undo", onPress: () => setPlan(previous) } });
     } catch (error) {
       setProblem(problemFor(error));
     } finally {
@@ -156,9 +189,9 @@ export default function PlanScreen() {
                 {plan.overview}
               </Text>
             </View>
-            <Group footer="A suggestion, not medical advice. Adjust it to how you feel.">
+            <Group footer="Tap a day to change it. A suggestion, not medical advice.">
               {plan.days.map((d) => (
-                <DayRow key={d.day} d={d} />
+                <DayRow key={d.day} d={d} onEdit={() => router.push({ pathname: "/plan-day", params: { day: d.day } })} />
               ))}
             </Group>
           </View>

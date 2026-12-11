@@ -1,7 +1,9 @@
 // Pure logic for the suggested training week: no react-native imports, so `bun test` can run it.
 import { formatDuration, formatNumber, fromFeet, fromLb, fromMiles, unitNames, type Units, type Workout, type WorkoutType } from "./workouts";
 
-export type PlanDay = { day: string; activity: string; title: string; details: string; minutes: number };
+export type PlanStep = { name: string; detail: string };
+/** `steps` is missing on weeks saved before the plan named specific workouts. */
+export type PlanDay = { day: string; activity: string; title: string; details: string; minutes: number; steps?: PlanStep[] };
 export type Plan = { overview: string; days: PlanDay[]; goal: string; createdAt: string };
 
 export type SharedWorkout = { date: string; kind: WorkoutType; summary: string };
@@ -49,4 +51,29 @@ export function historyForPlan(workouts: Workout[], units: Units, now: Date): Sh
       const d = new Date(w.date);
       return { date: `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, kind: w.type, summary: describe(w, units) };
     });
+}
+
+export const PLAN_ACTIVITIES = ["hike", "weights", "treadmill", "stairs", "rest"] as const;
+const ACTIVITY_TITLE: Record<string, string> = { hike: "Hike", weights: "Weights", treadmill: "Treadmill", stairs: "Stair climber", rest: "Rest day" };
+
+/**
+ * The plan with one day replaced by the person's edit. A rest day keeps no time and no steps,
+ * empty steps are dropped, and a day left without a title is named after its activity.
+ */
+export function editPlanDay(plan: Plan, day: string, edit: Omit<PlanDay, "day">): Plan {
+  const rest = edit.activity === "rest";
+  const steps = rest
+    ? []
+    : (edit.steps ?? [])
+        .map((s) => ({ name: s.name.trim(), detail: s.detail.trim() }))
+        .filter((s) => s.name || s.detail);
+  const next: PlanDay = {
+    day,
+    activity: edit.activity,
+    title: edit.title.trim() || (ACTIVITY_TITLE[edit.activity] ?? "Workout"),
+    details: edit.details.trim(),
+    minutes: rest ? 0 : Math.max(0, Math.round(edit.minutes) || 0),
+    steps,
+  };
+  return { ...plan, days: plan.days.map((d) => (d.day === day ? next : d)) };
 }

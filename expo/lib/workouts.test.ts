@@ -113,3 +113,29 @@ describe("weekly trend and goal", () => {
     expect(goalStreak(list, now, 4)).toBe(0);
   });
 });
+
+import { editPlanDay, type Plan } from "./plan";
+
+describe("editing the suggested week", () => {
+  const plan: Plan = {
+    overview: "", goal: "g", createdAt: "",
+    days: [
+      { day: "Monday", activity: "weights", title: "Upper body", details: "", minutes: 50, steps: [{ name: "Bench press", detail: "3 × 8" }] },
+      { day: "Tuesday", activity: "rest", title: "Rest day", details: "", minutes: 0, steps: [] },
+    ],
+  };
+
+  test("an edit changes only its day and drops empty steps", () => {
+    const next = editPlanDay(plan, "Tuesday", {
+      activity: "treadmill", title: " Easy run ", details: "", minutes: 25.4,
+      steps: [{ name: " Warm-up ", detail: "5 min" }, { name: " ", detail: "" }],
+    });
+    expect(next.days[0]).toEqual(plan.days[0]!);
+    expect(next.days[1]).toEqual({ day: "Tuesday", activity: "treadmill", title: "Easy run", details: "", minutes: 25, steps: [{ name: "Warm-up", detail: "5 min" }] });
+  });
+
+  test("turning a day into rest clears its time and steps", () => {
+    const next = editPlanDay(plan, "Monday", { ...plan.days[0]!, activity: "rest", title: "" });
+    expect(next.days[0]).toMatchObject({ activity: "rest", title: "Rest day", minutes: 0, steps: [] });
+  });
+});
