@@ -7,6 +7,7 @@ import { Field, Group, PasswordField, useHeader } from "@/components/form";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
+import { sendPasswordReset } from "@/lib/password-reset";
 import { getAccessToken, signIn, signUp } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 
@@ -38,6 +39,21 @@ export default function SignInScreen() {
           ? "That account couldn't be created. If you already have one, sign in instead."
           : "That email and password don't match an account.",
       );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const forgot = async () => {
+    const address = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(address)) return setMessage("Enter your email address first, then tap Forgot password.");
+    setBusy(true);
+    setMessage("");
+    try {
+      await sendPasswordReset(address);
+      setMessage(`If ${address} has an account, a reset link is on its way. Open it, set a new password, then sign in here.`);
+    } catch {
+      setMessage("The reset email couldn't be sent. Check your connection and try again in a minute.");
     } finally {
       setBusy(false);
     }
@@ -91,6 +107,16 @@ export default function SignInScreen() {
           >
             <Text className="text-[17px] text-primary">{creating ? "I already have an account" : "Create an account"}</Text>
           </Pressable>
+          {creating ? null : (
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={forgot}
+              className="min-h-[44px] items-center justify-center active:opacity-60"
+            >
+              <Text className="text-[17px] text-primary">Forgot password?</Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

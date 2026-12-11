@@ -32,3 +32,4 @@ use the editor.
 - AI Gateway calls live in `src/lib/*.server.ts`, use the `@lovable.dev/ai-gateway` stream functions, and sit behind a signed-in operation. Why: each call spends AI credits, so no open endpoint.
 - An account (email and password, Lovable Cloud) is required only for AI features; logging and import must keep working signed out. Any account feature keeps the in-app delete (`deleteAccount`) and the privacy text in `expo/app/account.tsx` current.
 - What is shared with the model is built in `expo/lib/plan.ts` (`historyForPlan`): own workouts only, no examples, no notes.
+- Password reset emails from the phone (`expo/lib/password-reset.ts`) land on the web page `src/routes/reset-password.tsx` at the API origin; signed-in changes go through `expo/app/change-password.tsx` with the current password. Why: the phone has no deep-link reset flow.
