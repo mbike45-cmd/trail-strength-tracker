@@ -1,9 +1,30 @@
-# Cairn — project rules
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
 
-- The app is a phone app under `expo/`; there is no web app. Why: the user asked for an Android app.
-- Workouts live on the device in AsyncStorage through `expo/lib/store.ts`; no backend. Why: single-user tracker, nothing to share.
-- Values are stored in miles, feet and pounds; the units setting only converts at display and input (`expo/lib/workouts.ts`). Why: switching units must never rewrite history.
-- Pure logic stays in `expo/lib/workouts.ts` and `expo/lib/healthMap.ts` (no react-native imports) with tests in `expo/lib/workouts.test.ts`, run with `bun test lib` from `expo/`.
-- Example workouts carry `sample: true` and are excluded from every total.
-- Health Connect is loaded only through `expo/lib/health.ts`; keep `react-native-health-connect` on 5.x until the Expo SDK ships React Native 0.89 (6.x needs it). 5.x needs `expo/plugins/with-health-connect-delegate.js` to register the permission delegate in MainActivity.
-- Imported sessions get the id `hc-<health record id>` so a repeat import never duplicates.
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
