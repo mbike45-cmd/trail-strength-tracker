@@ -23,6 +23,21 @@ export type Food = {
   /** What one serving is, as printed on the pack ("30 g", "1 bar (45 g)"); empty for a 100 g basis. */
   servingLabel: string;
   per: Nutrition;
+  /** True when it comes from the person's own foods, not from the food database. */
+  mine?: boolean;
+};
+
+/** A food the person added themselves, with its figures for one serving. It lives on the phone. */
+export type SavedFood = {
+  id: string;
+  name: string;
+  brand?: string;
+  barcode?: string;
+  /** What one serving is, in the person's words ("1 slice", "30 g"); may be empty. */
+  serving: string;
+  per: Nutrition;
+  /** When it was sent to Open Food Facts, if it ever was. */
+  sharedAt?: string;
 };
 
 export const SLOTS: { label: string; value: MealSlot }[] = [
@@ -119,4 +134,50 @@ export function mealsByDay(meals: Meal[]): MealDay[] {
     days.set(key, day);
   }
   return [...days.values()].sort((a, b) => b.key.localeCompare(a.key));
+}
+
+/** A saved food in the shape the meal form reads. */
+export function savedAsFood(f: SavedFood): Food {
+  return { barcode: f.barcode ?? "", name: f.name, brand: f.brand ?? "", basis: "serving", servingLabel: f.serving, per: f.per, mine: true };
+}
+
+/** The person's own food for a scanned barcode, so their entry wins over the food database. */
+export function findSavedFood(foods: SavedFood[], barcode: string): SavedFood | undefined {
+  const code = cleanBarcode(barcode);
+  return code ? foods.find((f) => f.barcode === code) : undefined;
+}
+
+/** Saved foods by name, narrowed to those whose name or brand holds every word typed. */
+export function searchFoods(foods: SavedFood[], query: string): SavedFood[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return foods
+    .filter((f) => {
+      const text = `${f.name} ${f.brand ?? ""}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Why a saved food can't go to the public food database, or "" when it can. Homemade food has no barcode, so it never can. */
+export function shareProblem(f: SavedFood): string {
+  if (!f.barcode) return "Only packaged foods with a barcode can be shared. Add the number under the barcode first.";
+  if (!f.serving.trim()) return "Add the serving size printed on the pack, like 30 g, before sharing.";
+  if (!f.per.calories) return "Add the calories from the label before sharing.";
+  return "";
+}
+
+/** The form fields Open Food Facts takes for a new product. Figures left empty are not sent, so no made-up zeros are published. */
+export function openFoodFactsFields(f: SavedFood): Record<string, string> {
+  const out: Record<string, string> = { code: f.barcode ?? "", product_name: f.name, serving_size: f.serving.trim(), nutrition_data_per: "serving" };
+  if (f.brand) out.brands = f.brand;
+  const put = (key: string, value: number, unit: string) => {
+    if (!value) return;
+    out[`nutriment_${key}`] = String(value);
+    out[`nutriment_${key}_unit`] = unit;
+  };
+  put("energy-kcal", f.per.calories, "kcal");
+  put("proteins", f.per.protein, "g");
+  put("carbohydrates", f.per.carbs, "g");
+  put("fat", f.per.fat, "g");
+  return out;
 }

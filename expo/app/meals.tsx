@@ -3,6 +3,7 @@ import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MealIcon, useHeader } from "@/components/form";
+import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -45,6 +46,7 @@ export default function MealsScreen() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ ...header, title: "Meals" }} />
+      <HeaderActions actions={[{ icon: "book", label: "My foods", onPress: () => router.push("/foods") }]} />
       <FlatList
         data={rows}
         keyExtractor={(r) => r.key}

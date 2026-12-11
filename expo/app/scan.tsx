@@ -11,7 +11,8 @@ import { Camera } from "@/lib/camera";
 import { lookupBarcode } from "@/lib/food-lookup";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { cleanBarcode } from "@/lib/meals";
+import { cleanBarcode, findSavedFood, savedAsFood } from "@/lib/meals";
+import { useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { scenery, space, useThemeColors } from "@/lib/theme";
 
@@ -61,6 +62,7 @@ export default function ScanScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
+  const { myFoods } = useStore();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [typed, setTyped] = useState("");
   const [typedProblem, setTypedProblem] = useState("");
@@ -70,6 +72,13 @@ export default function ScanScreen() {
   const find = async (raw: string) => {
     const code = cleanBarcode(raw);
     if (!code || busy.current) return;
+    // The person's own entry wins over the food database, and needs no connection.
+    const mine = findSavedFood(myFoods, code);
+    if (mine) {
+      success();
+      router.replace({ pathname: "/meal", params: { food: JSON.stringify(savedAsFood(mine)) } });
+      return;
+    }
     busy.current = true;
     setStatus({ kind: "looking", code });
     const result = await lookupBarcode(code);
@@ -105,15 +114,20 @@ export default function ScanScreen() {
               <Text className="text-center text-[22px] font-bold">{status.kind === "missing" ? "Not in the food database" : "Couldn't look it up"}</Text>
               <Text className="text-center text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
                 {status.kind === "missing"
-                  ? `Open Food Facts has nothing for ${status.code} yet. You can still log it with the figures from the label.`
+                  ? `Open Food Facts has nothing for ${status.code} yet. Add it to your foods once and Cairn will know it the next time you scan.`
                   : "The food database didn't answer. Check your connection and try again."}
               </Text>
               <Button
                 className="mt-stack min-h-[48px] self-stretch rounded-card"
-                onPress={() => (status.kind === "missing" ? router.replace({ pathname: "/meal", params: { barcode: status.code } }) : find(status.code))}
+                onPress={() => (status.kind === "missing" ? router.replace({ pathname: "/food", params: { barcode: status.code, log: "1" } }) : find(status.code))}
               >
-                {status.kind === "missing" ? "Enter it by hand" : "Try again"}
+                {status.kind === "missing" ? "Add it to my foods" : "Try again"}
               </Button>
+              {status.kind === "missing" ? (
+                <Button variant="ghost" className="min-h-[48px] self-stretch rounded-card" onPress={() => router.replace({ pathname: "/meal", params: { barcode: status.code } })}>
+                  Log it just this once
+                </Button>
+              ) : null}
               <Button variant="ghost" className="min-h-[48px] self-stretch rounded-card" onPress={() => setStatus({ kind: "idle" })}>
                 Scan another
               </Button>
@@ -133,7 +147,7 @@ export default function ScanScreen() {
         {status.kind === "looking" ? (
           <Text className="text-center text-[15px] text-foreground">{`Looking up ${status.code}…`}</Text>
         ) : null}
-        <Group title="Or type the number under the barcode" footer={typedProblem || "Foods are looked up in Open Food Facts, a free public database."}>
+        <Group title="Or type the number under the barcode" footer={typedProblem || "Foods are looked up in your own foods first, then in Open Food Facts, a free public database."}>
           <Field
             label="Barcode"
             value={typed}

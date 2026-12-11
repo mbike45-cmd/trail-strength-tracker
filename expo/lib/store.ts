@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
-import type { Meal } from "./meals";
+import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
 import type { Units, Workout, WorkoutType } from "./workouts";
 
@@ -11,6 +11,8 @@ export type State = {
   loaded: boolean;
   workouts: Workout[];
   meals: Meal[];
+  /** Foods the person added themselves, to log again or find by barcode. */
+  myFoods: SavedFood[];
   units: Units;
   lastType: WorkoutType;
   goal: string;
@@ -19,7 +21,7 @@ export type State = {
   plan: Plan | null;
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -119,6 +121,17 @@ export function saveMeal(m: Meal) {
 export function deleteMeal(id: string): Meal | undefined {
   const found = state.meals.find((m) => m.id === id);
   set({ meals: state.meals.filter((m) => m.id !== id) });
+  return found;
+}
+
+export function saveFood(f: SavedFood) {
+  const exists = state.myFoods.some((x) => x.id === f.id);
+  set({ myFoods: exists ? state.myFoods.map((x) => (x.id === f.id ? f : x)) : [f, ...state.myFoods] });
+}
+
+export function deleteFood(id: string): SavedFood | undefined {
+  const found = state.myFoods.find((f) => f.id === id);
+  set({ myFoods: state.myFoods.filter((f) => f.id !== id) });
   return found;
 }
 

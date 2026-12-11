@@ -3,14 +3,14 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
 import { Field, Group, useHeader } from "@/components/form";
-import { DateField, SegmentedControl } from "@/components/native";
+import { DateField, SegmentedControl, Toggle } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { portion, SLOT_LABEL, slotForHour, SLOTS, type Food, type Meal, type MealSlot, type Nutrition } from "@/lib/meals";
-import { deleteMeal, newId, saveMeal, useStore } from "@/lib/store";
+import { findSavedFood, portion, SLOT_LABEL, slotForHour, SLOTS, type Food, type Meal, type MealSlot, type Nutrition } from "@/lib/meals";
+import { deleteMeal, newId, saveFood, saveMeal, useStore } from "@/lib/store";
 import { space } from "@/lib/theme";
 import { formatNumber, parseNumber } from "@/lib/workouts";
 
@@ -55,6 +55,10 @@ function MealForm({ existing, food, barcode }: { existing: Meal | undefined; foo
       ...fields(existing ?? (food ? portion(food, startAmount) : { calories: 0, protein: 0, carbs: 0, fat: 0 })),
     };
   });
+  const { myFoods } = useStore();
+  // Offered when a meal is typed in by hand, so it can be logged again without retyping.
+  const [keep, setKeep] = useState(false);
+  const canKeep = !existing && !food;
   const [problem, setProblem] = useState("");
   const set = (patch: Partial<Draft>) => {
     setD((prev) => ({ ...prev, ...patch }));
@@ -84,8 +88,13 @@ function MealForm({ existing, food, barcode }: { existing: Meal | undefined; foo
       fat: parseNumber(d.fat),
     };
     saveMeal(meal);
+    const kept = canKeep && keep && !(meal.barcode && findSavedFood(myFoods, meal.barcode));
+    if (kept) {
+      const { calories, protein, carbs, fat } = meal;
+      saveFood({ id: newId(), name, barcode: meal.barcode, serving: "", per: { calories, protein, carbs, fat } });
+    }
     success();
-    toast.show({ message: existing ? "Changes saved" : `${SLOT_LABEL[meal.slot]} logged`, symbol: "checkmark.circle.fill" });
+    toast.show({ message: existing ? "Changes saved" : kept ? `${SLOT_LABEL[meal.slot]} logged and saved to your foods` : `${SLOT_LABEL[meal.slot]} logged`, symbol: "checkmark.circle.fill" });
     leave();
   };
 
@@ -98,7 +107,7 @@ function MealForm({ existing, food, barcode }: { existing: Meal | undefined; foo
 
   const number = { keyboardType: "decimal-pad", placeholder: "0" } as const;
   const source = food
-    ? `From Open Food Facts, per ${food.basis === "serving" ? `serving${food.servingLabel ? ` (${food.servingLabel})` : ""}` : "100 g"}. Check it against the label.`
+    ? `${food.mine ? "From your foods" : "From Open Food Facts"}, per ${food.basis === "serving" ? `serving${food.servingLabel ? ` (${food.servingLabel})` : ""}` : "100 g"}.${food.mine ? "" : " Check it against the label."}`
     : barcode && !existing
       ? "That barcode isn't in the food database yet, so fill these in from the label."
       : undefined;
@@ -140,6 +149,13 @@ function MealForm({ existing, food, barcode }: { existing: Meal | undefined; foo
           <Field label="Carbs" value={d.carbs} onChangeText={(carbs) => set({ carbs })} unit="g" {...number} />
           <Field label="Fat" value={d.fat} onChangeText={(fat) => set({ fat })} unit="g" {...number} />
         </Group>
+        {canKeep ? (
+          <Group footer="Keeps it on this phone as one serving, so next time you pick it instead of typing it.">
+            <View className="min-h-[52px] justify-center px-inset">
+              <Toggle label="Save to My foods" value={keep} onChange={setKeep} />
+            </View>
+          </Group>
+        ) : null}
         <View className="gap-item">
           {problem ? <Text className="text-center text-[15px] text-destructive">{problem}</Text> : null}
           <Button className="min-h-[56px] rounded-card" onPress={save}>
@@ -150,9 +166,16 @@ function MealForm({ existing, food, barcode }: { existing: Meal | undefined; foo
               Delete meal
             </Button>
           ) : (
-            <Button variant="ghost" className="min-h-[48px] rounded-card" onPress={() => router.replace("/scan")}>
-              {food || barcode ? "Scan a different barcode" : "Scan a barcode instead"}
-            </Button>
+            <>
+              {myFoods.length && !food ? (
+                <Button variant="ghost" className="min-h-[48px] rounded-card" onPress={() => router.replace("/foods")}>
+                  Pick from my foods
+                </Button>
+              ) : null}
+              <Button variant="ghost" className="min-h-[48px] rounded-card" onPress={() => router.replace("/scan")}>
+                {food || barcode ? "Scan a different barcode" : "Scan a barcode instead"}
+              </Button>
+            </>
           )}
         </View>
       </ScrollView>

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { cleanBarcode, dayTotals, foodFromOpenFoodFacts, mealsByDay, portion, slotForHour, type Meal } from "./meals";
+import { cleanBarcode, dayTotals, findSavedFood, foodFromOpenFoodFacts, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
 
 const meal = (over: Partial<Meal>): Meal => ({ id: "m", date: new Date(2026, 11, 11, 12).toISOString(), slot: "lunch", name: "Soup", calories: 300, protein: 10, carbs: 30, fat: 8, ...over });
 
@@ -65,4 +65,48 @@ test("a barcode is 8 to 14 digits however it is typed", () => {
 
 test("the form starts on the meal for the time of day", () => {
   expect([7, 12, 16, 19, 23].map(slotForHour)).toEqual(["breakfast", "lunch", "snack", "dinner", "snack"]);
+});
+
+const bread: SavedFood = { id: "f1", name: "Sourdough loaf", brand: "Home", serving: "1 slice", per: { calories: 120, protein: 4, carbs: 23, fat: 1 } };
+const bar: SavedFood = { id: "f2", name: "Maple oat bar", brand: "Hudson Mills", barcode: "012345678905", serving: "45 g", per: { calories: 190, protein: 5, carbs: 27, fat: 7 } };
+
+test("a scanned barcode finds the person's own food, however the number was typed", () => {
+  expect(findSavedFood([bread, bar], "0 12345 67890 5")?.id).toBe("f2");
+  expect(findSavedFood([bread, bar], "999999999999")).toBeUndefined();
+  expect(findSavedFood([bread, bar], "")).toBeUndefined();
+});
+
+test("searching own foods matches name or brand and lists them by name", () => {
+  expect(searchFoods([bread, bar], "").map((f) => f.id)).toEqual(["f2", "f1"]);
+  expect(searchFoods([bread, bar], "hudson").map((f) => f.id)).toEqual(["f2"]);
+  expect(searchFoods([bread, bar], "loaf sour").map((f) => f.id)).toEqual(["f1"]);
+  expect(searchFoods([bread, bar], "pizza")).toEqual([]);
+});
+
+test("an own food logs by the serving", () => {
+  expect(portion(savedAsFood(bread), 2)).toEqual({ calories: 240, protein: 8, carbs: 46, fat: 2 });
+  expect(savedAsFood(bread).mine).toBe(true);
+});
+
+test("only a packaged food with a barcode, a serving size and calories can be shared publicly", () => {
+  expect(shareProblem(bread)).toContain("barcode");
+  expect(shareProblem({ ...bar, serving: " " })).toContain("serving size");
+  expect(shareProblem({ ...bar, per: { ...bar.per, calories: 0 } })).toContain("calories");
+  expect(shareProblem(bar)).toBe("");
+});
+
+test("what is sent to Open Food Facts is per serving and leaves out empty figures", () => {
+  expect(openFoodFactsFields({ ...bar, per: { ...bar.per, fat: 0 } })).toEqual({
+    code: "012345678905",
+    product_name: "Maple oat bar",
+    brands: "Hudson Mills",
+    serving_size: "45 g",
+    nutrition_data_per: "serving",
+    "nutriment_energy-kcal": "190",
+    "nutriment_energy-kcal_unit": "kcal",
+    nutriment_proteins: "5",
+    nutriment_proteins_unit: "g",
+    nutriment_carbohydrates: "27",
+    nutriment_carbohydrates_unit: "g",
+  });
 });
