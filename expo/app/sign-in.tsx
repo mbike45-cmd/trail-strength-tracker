@@ -3,7 +3,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Field, Group, useHeader } from "@/components/form";
+import { Field, Group, PasswordField, useHeader } from "@/components/form";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
@@ -66,13 +66,11 @@ export default function SignInScreen() {
             textContentType="emailAddress"
             autoComplete="email"
           />
-          <Field
+          <PasswordField
             label="Password"
             value={password}
             onChangeText={setPassword}
             placeholder="At least 8 characters"
-            secureTextEntry
-            autoCapitalize="none"
             textContentType={creating ? "newPassword" : "password"}
             autoComplete={creating ? "new-password" : "current-password"}
             onSubmitEditing={submit}

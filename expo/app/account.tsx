@@ -58,6 +58,13 @@ export default function AccountScreen() {
               <Stat label="Signed in as" value={session.user.email ?? ""} />
               <Pressable
                 accessibilityRole="button"
+                onPress={() => router.push("/change-password")}
+                className="min-h-[52px] justify-center px-inset active:bg-secondary"
+              >
+                <Text className="text-[17px] text-primary">Change password</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
                 onPress={() => {
                   void signOut();
                   router.back();

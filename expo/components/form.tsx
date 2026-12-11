@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
-import { Children, type ReactNode } from "react";
-import { Platform, TextInput, type TextInputProps, View } from "react-native";
+import { Children, type ReactNode, useState } from "react";
+import { Platform, Pressable, TextInput, type TextInputProps, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { symbolProps } from "@/lib/symbols";
@@ -51,6 +51,34 @@ export function Field({ label, unit, ...input }: FieldProps) {
         {...input}
       />
       {unit ? <Text className="text-[15px] text-muted-foreground">{unit}</Text> : null}
+    </View>
+  );
+}
+
+/** A password row with an eye button that shows or hides what was typed. */
+export function PasswordField({ label, ...input }: Omit<FieldProps, "unit" | "secureTextEntry">) {
+  const c = useThemeColors();
+  const [shown, setShown] = useState(false);
+  return (
+    <View className="min-h-[52px] flex-row items-center gap-stack pl-inset">
+      <Text className="text-[17px]">{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={c.mutedForeground}
+        className="min-h-[44px] flex-1 py-2 text-right text-[17px] text-foreground"
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...input}
+        secureTextEntry={!shown}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        onPress={() => setShown(!shown)}
+        className="h-[44px] w-[44px] items-center justify-center active:opacity-60"
+      >
+        <SymbolView {...symbolProps(shown ? "eye.slash" : "eye")} size={22} tintColor={c.mutedForeground} />
+      </Pressable>
     </View>
   );
 }
