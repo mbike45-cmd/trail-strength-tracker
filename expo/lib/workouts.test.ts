@@ -1,0 +1,68 @@
+import { describe, expect, test } from "bun:test";
+
+import { lastSetsFor, parseDuration, parseNumber, speedMph, totalVolume, weekSummary, type Workout } from "./workouts";
+
+const base = { minutes: 60, notes: "" };
+
+describe("typed input", () => {
+  test("numbers as people type them", () => {
+    expect(parseNumber("6,2")).toBe(6.2);
+    expect(parseNumber("1,250")).toBe(1250);
+    expect(parseNumber("135 lb")).toBe(135);
+    expect(parseNumber("")).toBe(0);
+  });
+  test("durations become minutes", () => {
+    expect(parseDuration("45")).toBe(45);
+    expect(parseDuration("2:10")).toBe(130);
+    expect(parseDuration("2h 10m")).toBe(130);
+    expect(parseDuration("1.5h")).toBe(90);
+  });
+});
+
+test("volume is reps × weight over every set", () => {
+  expect(totalVolume([{ name: "Bench press", sets: [{ reps: 8, lb: 135 }, { reps: 6, lb: 145 }] }])).toBe(8 * 135 + 6 * 145);
+});
+
+test("average speed", () => {
+  expect(speedMph(3, 30)).toBe(6);
+  expect(speedMph(0, 30)).toBe(0);
+});
+
+test("week totals count each day once and leave examples out", () => {
+  const now = new Date(2026, 11, 10, 12); // Thursday
+  const at = (d: number) => new Date(2026, 11, d, 9).toISOString();
+  const list: Workout[] = [
+    { ...base, id: "a", type: "treadmill", date: at(7), miles: 2, inclinePct: 1, calories: 0 }, // Monday
+    { ...base, id: "b", type: "stairs", date: at(7), level: 5, floors: 40, steps: 0, calories: 0 },
+    { ...base, id: "c", type: "hike", date: at(9), trail: "", location: "", miles: 4, gainFeet: 900, difficulty: "moderate" },
+    { ...base, id: "d", type: "hike", date: at(6), trail: "", location: "", miles: 9, gainFeet: 0, difficulty: "easy" }, // last week
+    { ...base, id: "e", type: "hike", date: at(10), trail: "", location: "", miles: 5, gainFeet: 0, difficulty: "easy", sample: true },
+  ];
+  const s = weekSummary(list, now);
+  expect(s.daysActive).toBe(2);
+  expect(s.count).toBe(3);
+  expect(s.miles).toBe(6);
+  expect(s.perDay).toEqual([120, 0, 60, 0, 0, 0, 0]);
+});
+
+test("an exercise starts from its most recent sets", () => {
+  const list: Workout[] = [
+    { ...base, id: "a", type: "weights", date: "2026-12-01T10:00:00.000Z", name: "", exercises: [{ name: "Squat", sets: [{ reps: 5, lb: 185 }] }] },
+    { ...base, id: "b", type: "weights", date: "2026-12-08T10:00:00.000Z", name: "", exercises: [{ name: "squat", sets: [{ reps: 5, lb: 195 }] }] },
+  ];
+  expect(lastSetsFor(list, "Squat")).toEqual([{ reps: 5, lb: 195 }]);
+  expect(lastSetsFor(list, "Deadlift")).toBeUndefined();
+});
+
+import { fromHealthSession } from "./healthMap";
+
+test("a hike from the phone's health data keeps its distance, climb and time", () => {
+  const session = { id: "abc", title: "Morning hike", startTime: "2026-12-06T14:00:00.000Z", endTime: "2026-12-06T16:05:00.000Z", meters: 1609.344 * 4, gainMeters: 304.8, floors: 0, kcal: 700 };
+  const w = fromHealthSession({ ...session, exerciseType: 37 });
+  expect(w).toMatchObject({ id: "hc-abc", type: "hike", trail: "Morning hike", minutes: 125, gainFeet: 1000 });
+  expect(w?.type === "hike" && w.miles).toBeCloseTo(4);
+  expect(fromHealthSession({ ...session, exerciseType: 69 })?.type).toBe("stairs");
+  expect(fromHealthSession({ ...session, exerciseType: 57 })?.type).toBe("treadmill");
+  expect(fromHealthSession({ ...session, exerciseType: 81 })?.type).toBe("weights");
+  expect(fromHealthSession({ ...session, exerciseType: 8 })).toBeUndefined();
+});

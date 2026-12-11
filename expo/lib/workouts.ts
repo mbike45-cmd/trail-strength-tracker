@@ -1,0 +1,193 @@
+// Pure workout logic: no react-native imports, so `bun test` can run it.
+
+export type Units = "imperial" | "metric";
+export type WorkoutType = "hike" | "weights" | "treadmill" | "stairs";
+export type Difficulty = "easy" | "moderate" | "hard";
+
+// Everything is stored in miles, feet and pounds; `Units` only changes what is shown and typed.
+type Base = { id: string; date: string; minutes: number; notes: string; sample?: boolean };
+export type WeightSet = { reps: number; lb: number };
+export type Exercise = { name: string; sets: WeightSet[] };
+
+export type Hike = Base & { type: "hike"; trail: string; location: string; miles: number; gainFeet: number; difficulty: Difficulty };
+export type Weights = Base & { type: "weights"; name: string; exercises: Exercise[] };
+export type Treadmill = Base & { type: "treadmill"; miles: number; inclinePct: number; calories: number };
+export type Stairs = Base & { type: "stairs"; level: number; floors: number; steps: number; calories: number };
+export type Workout = Hike | Weights | Treadmill | Stairs;
+
+export const TYPE_LABEL: Record<WorkoutType, string> = {
+  hike: "Hike",
+  weights: "Weights",
+  treadmill: "Treadmill",
+  stairs: "Stair climber",
+};
+
+const KM_PER_MILE = 1.609344;
+const KG_PER_LB = 0.45359237;
+const M_PER_FOOT = 0.3048;
+
+export const unitNames = (u: Units) =>
+  u === "imperial"
+    ? { distance: "mi", weight: "lb", height: "ft", speed: "mph" }
+    : { distance: "km", weight: "kg", height: "m", speed: "km/h" };
+
+export const fromMiles = (mi: number, u: Units) => (u === "imperial" ? mi : mi * KM_PER_MILE);
+export const toMiles = (v: number, u: Units) => (u === "imperial" ? v : v / KM_PER_MILE);
+export const fromLb = (lb: number, u: Units) => (u === "imperial" ? lb : lb * KG_PER_LB);
+export const toLb = (v: number, u: Units) => (u === "imperial" ? v : v / KG_PER_LB);
+export const fromFeet = (ft: number, u: Units) => (u === "imperial" ? ft : ft * M_PER_FOOT);
+export const toFeet = (v: number, u: Units) => (u === "imperial" ? v : v / M_PER_FOOT);
+
+/** Reads a number the way people type it: "6,2", "1,250", "135 lb", " 4.5mi". Empty or unreadable is 0. */
+export function parseNumber(text: string): number {
+  let t = text.trim().replace(/\s/g, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?/.test(t)) t = t.replace(/,/g, "");
+  else t = t.replace(",", ".");
+  const m = /^-?\d*\.?\d+/.exec(t);
+  const n = m ? Number(m[0]) : 0;
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Minutes from "45", "2:10", "1:05:30", "2h 10m", "1.5h" or "90 min". */
+export function parseDuration(text: string): number {
+  const t = text.trim().toLowerCase();
+  if (!t) return 0;
+  if (t.includes(":")) {
+    const p = t.split(":").map((x) => parseNumber(x));
+    if (p.length >= 3) return Math.round(p[0] * 60 + p[1] + p[2] / 60);
+    return Math.round(p[0] * 60 + (p[1] ?? 0));
+  }
+  const h = /(\d+[.,]?\d*)\s*h/.exec(t);
+  const m = /(\d+[.,]?\d*)\s*m/.exec(t);
+  if (h || m) return Math.round((h ? parseNumber(h[1]) * 60 : 0) + (m ? parseNumber(m[1]) : 0));
+  return Math.round(parseNumber(t));
+}
+
+export function formatDuration(minutes: number): string {
+  const m = Math.round(minutes);
+  if (m < 60) return `${m}m`;
+  return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`;
+}
+
+/** Up to `digits` decimals, without trailing zeros, with thousands separators. */
+export function formatNumber(n: number, digits = 1): string {
+  const f = 10 ** digits;
+  return (Math.round(n * f) / f).toLocaleString("en-US", { maximumFractionDigits: digits });
+}
+
+/** Total weight moved: reps × weight, summed over every set. */
+export function totalVolume(exercises: Exercise[]): number {
+  return exercises.reduce((sum, e) => sum + e.sets.reduce((s, x) => s + x.reps * x.lb, 0), 0);
+}
+
+/** Average speed in miles per hour; 0 when either part is missing. */
+export function speedMph(miles: number, minutes: number): number {
+  return miles > 0 && minutes > 0 ? miles / (minutes / 60) : 0;
+}
+
+/** Monday 00:00 of the week `d` falls in. */
+export function weekStart(d: Date): Date {
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  return s;
+}
+
+export type WeekSummary = {
+  daysActive: number;
+  count: number;
+  minutes: number;
+  miles: number;
+  volumeLb: number;
+  /** Minutes per day, Monday first. */
+  perDay: number[];
+};
+
+/** This week's totals from the person's own workouts; examples never count. */
+export function weekSummary(workouts: Workout[], now: Date): WeekSummary {
+  const start = weekStart(now).getTime();
+  const end = start + 7 * 86400000;
+  const perDay = [0, 0, 0, 0, 0, 0, 0];
+  const active = [false, false, false, false, false, false, false];
+  const out: WeekSummary = { daysActive: 0, count: 0, minutes: 0, miles: 0, volumeLb: 0, perDay };
+  for (const w of workouts) {
+    if (w.sample) continue;
+    const d = new Date(w.date);
+    const t = d.getTime();
+    if (t < start || t >= end) continue;
+    const day = (d.getDay() + 6) % 7;
+    active[day] = true;
+    perDay[day] += w.minutes;
+    out.count += 1;
+    out.minutes += w.minutes;
+    if (w.type === "hike" || w.type === "treadmill") out.miles += w.miles;
+    if (w.type === "weights") out.volumeLb += totalVolume(w.exercises);
+  }
+  out.daysActive = active.filter(Boolean).length;
+  return out;
+}
+
+/** Exercise names from past sessions, most used first. */
+export function exerciseNames(workouts: Workout[]): string[] {
+  const counts = new Map<string, number>();
+  for (const w of workouts) {
+    if (w.type !== "weights") continue;
+    for (const e of w.exercises) if (e.name) counts.set(e.name, (counts.get(e.name) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+}
+
+/** The sets logged the last time this exercise was done, to start from. */
+export function lastSetsFor(workouts: Workout[], name: string): WeightSet[] | undefined {
+  const key = name.trim().toLowerCase();
+  const sessions = workouts
+    .filter((w): w is Weights => w.type === "weights")
+    .sort((a, b) => b.date.localeCompare(a.date));
+  for (const s of sessions) {
+    const e = s.exercises.find((x) => x.name.trim().toLowerCase() === key);
+    if (e && e.sets.length) return e.sets.map((x) => ({ ...x }));
+  }
+  return undefined;
+}
+
+export function workoutTitle(w: Workout): string {
+  if (w.type === "hike") return w.trail || "Hike";
+  if (w.type === "weights") return w.name || "Weights";
+  return TYPE_LABEL[w.type];
+}
+
+/** One line under the title: the two or three figures that say what was done. */
+export function workoutSummary(w: Workout, u: Units): string {
+  const n = unitNames(u);
+  const parts: string[] = [];
+  if (w.type === "hike") {
+    if (w.miles) parts.push(`${formatNumber(fromMiles(w.miles, u))} ${n.distance}`);
+    if (w.minutes) parts.push(formatDuration(w.minutes));
+    if (w.location) parts.push(w.location);
+  } else if (w.type === "weights") {
+    const count = w.exercises.length;
+    parts.push(`${count} ${count === 1 ? "exercise" : "exercises"}`);
+    const v = totalVolume(w.exercises);
+    if (v) parts.push(`${formatNumber(fromLb(v, u), 0)} ${n.weight}`);
+    if (w.minutes) parts.push(formatDuration(w.minutes));
+  } else if (w.type === "treadmill") {
+    if (w.miles) parts.push(`${formatNumber(fromMiles(w.miles, u))} ${n.distance}`);
+    if (w.minutes) parts.push(formatDuration(w.minutes));
+    if (w.inclinePct) parts.push(`${formatNumber(w.inclinePct)}% incline`);
+  } else {
+    if (w.minutes) parts.push(formatDuration(w.minutes));
+    if (w.floors) parts.push(`${formatNumber(w.floors, 0)} floors`);
+    if (w.level) parts.push(`level ${formatNumber(w.level, 0)}`);
+  }
+  return parts.join(" · ");
+}
+
+/** "Today", "Yesterday", a weekday within the last week, otherwise "Dec 3". */
+export function dayLabel(date: Date, now: Date): string {
+  const a = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const days = Math.round((b - a) / 86400000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days > 1 && days < 7) return date.toLocaleDateString("en-US", { weekday: "long" });
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+}

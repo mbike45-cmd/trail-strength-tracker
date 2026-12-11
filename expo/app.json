@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "Cairn",
     "slug": "p7da4f321e72c47cd871f0c9fe06af4b5",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p7da4f321e72c47cd871f0c9fe06af4b5",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,10 +28,19 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "react-native-health-connect",
+      "./plugins/with-health-connect-delegate"
     ],
     "android": {
-      "package": "app.lovable.p7da4f321e72c47cd871f0c9fe06af4b5"
+      "package": "app.lovable.p7da4f321e72c47cd871f0c9fe06af4b5",
+      "permissions": [
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ELEVATION_GAINED",
+        "android.permission.health.READ_FLOORS_CLIMBED",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED"
+      ]
     }
   }
 }
