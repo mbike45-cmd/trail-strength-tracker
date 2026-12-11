@@ -163,7 +163,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/training-week.ts": "sha256:6bb146562bdf9c460ba44ba48950647a10b4e4d866531d70dad12be2cb6aaeae",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/lib/training-week.server.ts": "sha256:1a07c94ca0a443ae41b5d0a707cd1c9fa37ada7c4e2860795bb960953cf452be",
+    "src/lib/training-week.server.ts": "sha256:0bf0668c529d37bcdf222837176bf60503073a1aa98e2918633aa86c4afa3098",
     "src/routes/api/public/account.ts": "sha256:636b182aea5496e50e6f551e38a30c808fbe9ca331578a588c9a2688449fbc3a",
     "src/routes/api/public/training-week.ts": "sha256:e38a9a4229f6287a2e7b15d092962e0fa8c87a2e866b8ef1cc845aaec930259e",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
