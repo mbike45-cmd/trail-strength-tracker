@@ -30,7 +30,15 @@
       "expo-image",
       "expo-font",
       "react-native-health-connect",
-      "./plugins/with-health-connect-delegate"
+      "./plugins/with-health-connect-delegate",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cairn uses the camera to read the barcode on food packaging, so it can fill in a meal's calories and nutrition for you.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "android": {
       "package": "app.lovable.p7da4f321e72c47cd871f0c9fe06af4b5",

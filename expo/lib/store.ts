@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import type { Meal } from "./meals";
 import type { Plan } from "./plan";
 import type { Units, Workout, WorkoutType } from "./workouts";
 
@@ -9,6 +10,7 @@ const KEY = "cairn.v1";
 export type State = {
   loaded: boolean;
   workouts: Workout[];
+  meals: Meal[];
   units: Units;
   lastType: WorkoutType;
   goal: string;
@@ -17,7 +19,7 @@ export type State = {
   plan: Plan | null;
 };
 
-let state: State = { loaded: false, workouts: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null };
+let state: State = { loaded: false, workouts: [], meals: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -53,12 +55,20 @@ function examples(): Workout[] {
   ];
 }
 
+function exampleMeals(): Meal[] {
+  return [
+    { id: "ex-breakfast", sample: true, slot: "breakfast", date: daysAgo(1, 8), name: "Oatmeal with banana and walnuts", calories: 380, protein: 11, carbs: 58, fat: 12 },
+    { id: "ex-lunch", sample: true, slot: "lunch", date: daysAgo(1, 13), name: "Turkey and avocado sandwich", calories: 520, protein: 32, carbs: 46, fat: 22 },
+    { id: "ex-snack", sample: true, slot: "snack", date: daysAgo(1, 16), name: "Trail mix", calories: 210, protein: 6, carbs: 18, fat: 14 },
+  ];
+}
+
 AsyncStorage.getItem(KEY)
   .then((raw) => {
     if (raw) set({ ...(JSON.parse(raw) as Partial<State>), loaded: true }, false);
-    else set({ workouts: examples(), loaded: true });
+    else set({ workouts: examples(), meals: exampleMeals(), loaded: true });
   })
-  .catch(() => set({ workouts: examples(), loaded: true }, false));
+  .catch(() => set({ workouts: examples(), meals: exampleMeals(), loaded: true }, false));
 
 export function useStore(): State {
   return useSyncExternalStore(
@@ -88,10 +98,28 @@ export function restoreWorkouts(list: Workout[]) {
   set({ workouts: [...list, ...state.workouts] });
 }
 
-export function clearExamples(): Workout[] {
-  const removed = state.workouts.filter((w) => w.sample);
-  set({ workouts: state.workouts.filter((w) => !w.sample) });
+export type Examples = { workouts: Workout[]; meals: Meal[] };
+
+/** Removes every example entry, workouts and meals alike, and returns them so the action can be undone. */
+export function clearExamples(): Examples {
+  const removed = { workouts: state.workouts.filter((w) => w.sample), meals: state.meals.filter((m) => m.sample) };
+  set({ workouts: state.workouts.filter((w) => !w.sample), meals: state.meals.filter((m) => !m.sample) });
   return removed;
+}
+
+export function restoreExamples(removed: Examples) {
+  set({ workouts: [...removed.workouts, ...state.workouts], meals: [...removed.meals, ...state.meals] });
+}
+
+export function saveMeal(m: Meal) {
+  const exists = state.meals.some((x) => x.id === m.id);
+  set({ meals: exists ? state.meals.map((x) => (x.id === m.id ? m : x)) : [m, ...state.meals] });
+}
+
+export function deleteMeal(id: string): Meal | undefined {
+  const found = state.meals.find((m) => m.id === id);
+  set({ meals: state.meals.filter((m) => m.id !== id) });
+  return found;
 }
 
 export function setUnits(units: Units) {

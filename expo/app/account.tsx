@@ -13,7 +13,8 @@ import { signOut, useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 
 const PRIVACY = [
-  "Your workouts are stored on this phone and are not uploaded.",
+  "Your workouts and meals are stored on this phone and are not uploaded.",
+  "When you scan a barcode, only the barcode number is sent to Open Food Facts, a public food database, to look the food up.",
   "If you create an account, Cairn keeps your email address so you can sign in.",
   "When you ask for a training week, your goal and a short summary of your last four weeks of workouts (without your notes) are sent to an AI model to write it. Cairn does not store them.",
   "Samsung Health data is only read on this phone, when you import it.",
@@ -77,7 +78,7 @@ export default function AccountScreen() {
             {confirming ? (
               <View className="gap-item">
                 <Text className="px-inset text-[15px] text-foreground" style={{ lineHeight: 20 }}>
-                  This removes your account for good. Your workouts stay on this phone.
+                  This removes your account for good. Your workouts and meals stay on this phone.
                 </Text>
                 {problem ? <Text className="px-inset text-[15px] text-destructive">{problem}</Text> : null}
                 <Button className="bg-destructive active:bg-destructive/90" disabled={busy} style={{ opacity: busy ? 0.5 : 1 }} onPress={remove}>

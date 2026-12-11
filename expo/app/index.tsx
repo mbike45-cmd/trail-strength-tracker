@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
-import { clearExamples, restoreWorkouts, setUnits, useStore } from "@/lib/store";
+import { dayTotals } from "@/lib/meals";
+import { clearExamples, restoreExamples, setUnits, useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { scenery, space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -97,7 +98,7 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 export default function Home() {
-  const { workouts, units, loaded, plan, goal, daysPerWeek } = useStore();
+  const { workouts, meals, units, loaded, plan, goal, daysPerWeek } = useStore();
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -105,6 +106,7 @@ export default function Home() {
   const header = useHeader();
   const now = new Date();
   const week = weekSummary(workouts, now);
+  const eaten = dayTotals(meals, now);
 
   const byDate = (a: Workout, b: Workout) => b.date.localeCompare(a.date);
   const mine = workouts.filter((w) => !w.sample).sort(byDate);
@@ -120,7 +122,7 @@ export default function Home() {
 
   const removeExamples = () => {
     const removed = clearExamples();
-    toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => restoreWorkouts(removed) } });
+    toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => restoreExamples(removed) } });
   };
 
   return (
@@ -161,6 +163,21 @@ export default function Home() {
                     <Text className="text-[17px] font-semibold">Progress</Text>
                     <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
                       {`${week.daysActive} of ${daysPerWeek} goal days this week · 8-week trend`}
+                    </Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
+                </View>
+              </Pressable>
+            </Link>
+            <Link href="/meals" asChild>
+              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
+                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+                  <View className="flex-1">
+                    <Text className="text-[17px] font-semibold">Meals</Text>
+                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
+                      {eaten.count
+                        ? `${formatNumber(eaten.calories, 0)} cal today · ${eaten.count} ${eaten.count === 1 ? "meal" : "meals"}`
+                        : "Log what you eat, or scan a barcode"}
                     </Text>
                   </View>
                   <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />

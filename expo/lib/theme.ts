@@ -62,6 +62,7 @@ export const activityColors = {
   weights: "#dc6426",
   treadmill: "#2779c9",
   stairs: "#8553c4",
+  meal: "#cf4a6f",
   ink: "#ffffff",
 } as const;
 

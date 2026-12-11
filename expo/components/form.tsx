@@ -5,6 +5,7 @@ import { Platform, Pressable, TextInput, type TextInputProps, View } from "react
 import { Text } from "@/components/ui/Text";
 import { symbolProps } from "@/lib/symbols";
 import { activityColors, useThemeColors } from "@/lib/theme";
+import type { MealSlot } from "@/lib/meals";
 import type { WorkoutType } from "@/lib/workouts";
 
 /** Header options every screen with a bar shares; the web bar takes the ground color. */
@@ -101,6 +102,21 @@ const icons = {
   treadmill: symbolProps("figure.run"),
   stairs: symbolProps("figure.stairs", { android: "stairs" }),
 } as const;
+
+const mealIcons = {
+  breakfast: symbolProps("cup.and.saucer"),
+  lunch: symbolProps("takeoutbag.and.cup.and.straw"),
+  dinner: symbolProps("fork.knife"),
+  snack: symbolProps("leaf"),
+} as const;
+
+export function MealIcon({ slot }: { slot: MealSlot }) {
+  return (
+    <View className="h-[40px] w-[40px] items-center justify-center rounded-full" style={{ backgroundColor: activityColors.meal }}>
+      <SymbolView {...mealIcons[slot]} size={22} tintColor={activityColors.ink} />
+    </View>
+  );
+}
 
 export function WorkoutIcon({ type }: { type: WorkoutType }) {
   return (
