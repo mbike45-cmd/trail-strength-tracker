@@ -191,3 +191,31 @@ export function dayLabel(date: Date, now: Date): string {
   if (days > 1 && days < 7) return date.toLocaleDateString("en-US", { weekday: "long" });
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
+
+export type TrendWeek = { start: Date; daysActive: number; minutes: number; count: number };
+
+/** The last `weeks` weeks, oldest first, ending with the week `now` falls in. Examples never count. */
+export function weeklyTrend(workouts: Workout[], now: Date, weeks = 8): TrendWeek[] {
+  const out: TrendWeek[] = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const start = weekStart(now);
+    start.setDate(start.getDate() - i * 7);
+    const s = weekSummary(workouts, start);
+    out.push({ start, daysActive: s.daysActive, minutes: s.minutes, count: s.count });
+  }
+  return out;
+}
+
+/**
+ * Weeks in a row with at least `targetDays` active days, counted back from now.
+ * The current week counts once it reaches the goal and does not break the run before it ends.
+ */
+export function goalStreak(workouts: Workout[], now: Date, targetDays: number): number {
+  const trend = weeklyTrend(workouts, now, 52).reverse();
+  let streak = (trend[0]?.daysActive ?? 0) >= targetDays ? 1 : 0;
+  for (const week of trend.slice(1)) {
+    if (week.daysActive < targetDays) break;
+    streak += 1;
+  }
+  return streak;
+}

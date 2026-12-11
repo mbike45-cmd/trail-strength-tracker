@@ -84,3 +84,32 @@ test("the shared history is the person's own last four weeks, newest first, with
   expect(shared[1]?.summary).toBe("1h, 4 mi, 900 ft gain, hard");
   expect(JSON.stringify(shared)).not.toContain("private note");
 });
+
+import { goalStreak, weeklyTrend } from "./workouts";
+
+describe("weekly trend and goal", () => {
+  // Thursday 10 Dec 2026; that week starts Monday 7 Dec.
+  const now = new Date(2026, 11, 10, 12);
+  const on = (id: string, month: number, day: number, extra: Partial<Workout> = {}): Workout =>
+    ({ id, minutes: 30, notes: "", type: "treadmill", date: new Date(2026, month, day, 9).toISOString(), miles: 2, inclinePct: 0, calories: 0, ...extra }) as Workout;
+  const list = [
+    on("a", 11, 7), on("b", 11, 8), // this week: 2 days
+    on("c", 10, 30), on("d", 11, 1), on("e", 11, 1), on("f", 11, 3), // last week: 3 days, 4 workouts
+    on("g", 10, 23), on("h", 10, 25), on("i", 10, 27), // two weeks ago: 3 days
+    on("j", 10, 16), // three weeks ago: 1 day
+    on("x", 11, 9, { sample: true }),
+  ];
+
+  test("each week counts its own active days and minutes, oldest first, without examples", () => {
+    const trend = weeklyTrend(list, now, 4);
+    expect(trend.map((w) => w.daysActive)).toEqual([1, 3, 3, 2]);
+    expect(trend.map((w) => w.minutes)).toEqual([30, 90, 120, 60]);
+    expect(trend[3]?.start.getDate()).toBe(7);
+  });
+
+  test("the streak counts weeks in a row that reached the goal; an unfinished week doesn't break it", () => {
+    expect(goalStreak(list, now, 3)).toBe(2);
+    expect(goalStreak(list, now, 2)).toBe(3);
+    expect(goalStreak(list, now, 4)).toBe(0);
+  });
+});

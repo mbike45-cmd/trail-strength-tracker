@@ -34,3 +34,4 @@ use the editor.
 - What is shared with the model is built in `expo/lib/plan.ts` (`historyForPlan`): own workouts only, no examples, no notes.
 - Password reset emails from the phone (`expo/lib/password-reset.ts`) land on the web page `src/routes/reset-password.tsx` at the API origin; signed-in changes go through `expo/app/change-password.tsx` with the current password. Why: the phone has no deep-link reset flow.
 - Colors drawn over the week card photo and the per-activity colors live in `expo/lib/theme.ts` (`scenery`, `activityColors`) and are the same in light and dark. Why: the photo is dark in both schemes.
+- The weekly goal is the store's `daysPerWeek`, shared by the goal tracker (`expo/app/progress.tsx`) and the AI week; trend and streak maths live in `expo/lib/workouts.ts` and the chart is plain views. Why: one target everywhere, and no Skia so native builds stay fast.

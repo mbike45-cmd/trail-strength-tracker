@@ -113,3 +113,8 @@ export function setGoal(goal: string, daysPerWeek: number) {
 export function setPlan(plan: Plan | null) {
   set({ plan });
 }
+
+/** The weekly target of active days: the goal tracker counts toward it and the AI week plans for it. */
+export function setDaysPerWeek(daysPerWeek: number) {
+  set({ daysPerWeek });
+}

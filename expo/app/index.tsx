@@ -97,13 +97,14 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 export default function Home() {
-  const { workouts, units, loaded, plan, goal } = useStore();
+  const { workouts, units, loaded, plan, goal, daysPerWeek } = useStore();
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const header = useHeader();
   const now = new Date();
+  const week = weekSummary(workouts, now);
 
   const byDate = (a: Workout, b: Workout) => b.date.localeCompare(a.date);
   const mine = workouts.filter((w) => !w.sample).sort(byDate);
@@ -152,7 +153,20 @@ export default function Home() {
         }}
         ListHeaderComponent={
           <View className="gap-item">
-            <WeekBlock week={weekSummary(workouts, now)} units={units} today={(now.getDay() + 6) % 7} />
+            <WeekBlock week={week} units={units} today={(now.getDay() + 6) % 7} />
+            <Link href="/progress" asChild>
+              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
+                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+                  <View className="flex-1">
+                    <Text className="text-[17px] font-semibold">Progress</Text>
+                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
+                      {`${week.daysActive} of ${daysPerWeek} goal days this week · 8-week trend`}
+                    </Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
+                </View>
+              </Pressable>
+            </Link>
             <Link href="/plan" asChild>
               <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
                 <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
