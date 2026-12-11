@@ -4,7 +4,7 @@ import { Platform, Pressable, TextInput, type TextInputProps, View } from "react
 
 import { Text } from "@/components/ui/Text";
 import { symbolProps } from "@/lib/symbols";
-import { useThemeColors } from "@/lib/theme";
+import { activityColors, useThemeColors } from "@/lib/theme";
 import type { WorkoutType } from "@/lib/workouts";
 
 /** Header options every screen with a bar shares; the web bar takes the ground color. */
@@ -103,10 +103,9 @@ const icons = {
 } as const;
 
 export function WorkoutIcon({ type }: { type: WorkoutType }) {
-  const c = useThemeColors();
   return (
-    <View className="h-[40px] w-[40px] items-center justify-center rounded-full bg-secondary">
-      <SymbolView {...icons[type]} size={22} tintColor={c.foreground} />
+    <View className="h-[40px] w-[40px] items-center justify-center rounded-full" style={{ backgroundColor: activityColors[type] }}>
+      <SymbolView {...icons[type]} size={22} tintColor={activityColors.ink} />
     </View>
   );
 }

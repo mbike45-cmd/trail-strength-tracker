@@ -1,6 +1,8 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { Link, Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useHeader, WorkoutIcon } from "@/components/form";
@@ -11,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
 import { clearExamples, restoreWorkouts, setUnits, useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { scenery, space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
   dayLabel,
@@ -46,17 +48,21 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
     <View
       accessible
       accessibilityLabel={`${week.daysActive} of 7 days active this week`}
-      className="rounded-hero bg-primary p-margin"
+      className="overflow-hidden rounded-hero bg-primary p-margin"
     >
-      <Text className="text-[15px] font-semibold text-primary-foreground/80">This week</Text>
+      <Image source={require("../assets/woods.jpg")} contentFit="cover" contentPosition="right" style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={scenery.scrim} style={StyleSheet.absoluteFill} />
+      <Text className="text-[15px] font-semibold" style={{ color: scenery.inkSoft }}>
+        This week
+      </Text>
       <View className="flex-row items-baseline gap-stack">
         <Text
-          className="font-black text-primary-foreground"
-          style={{ fontSize: 112, lineHeight: 130, letterSpacing: -4, fontVariant: ["tabular-nums"] }}
+          className="font-black"
+          style={{ color: scenery.ink, fontSize: 112, lineHeight: 130, letterSpacing: -4, fontVariant: ["tabular-nums"] }}
         >
           {week.daysActive}
         </Text>
-        <Text className="text-[22px] font-semibold text-primary-foreground">
+        <Text className="text-[22px] font-semibold" style={{ color: scenery.ink }}>
           {week.daysActive === 1 ? "day active" : "days active"}
         </Text>
       </View>
@@ -64,8 +70,11 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
         {week.perDay.map((minutes, i) => (
           <View
             key={DAY_NAMES[i]}
-            className={cn("flex-1 rounded-[4px] bg-primary-foreground", !minutes && "opacity-30")}
-            style={{ height: minutes ? 10 + (minutes / peak) * 54 : 4 }}
+            className="flex-1 rounded-[4px]"
+            style={{
+              height: minutes ? 10 + (minutes / peak) * 54 : 4,
+              backgroundColor: minutes ? scenery.sun : scenery.restDay,
+            }}
           />
         ))}
       </View>
@@ -73,16 +82,14 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
         {DAYS.map((d, i) => (
           <Text
             key={DAY_NAMES[i]}
-            className={cn(
-              "flex-1 text-center text-[13px]",
-              i === today ? "font-bold text-primary-foreground" : "text-primary-foreground/80",
-            )}
+            className={cn("flex-1 text-center text-[13px]", i === today && "font-bold")}
+            style={{ color: i === today ? scenery.sun : scenery.inkSoft }}
           >
             {d}
           </Text>
         ))}
       </View>
-      <Text className="mt-inset text-[15px] text-primary-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+      <Text className="mt-inset text-[15px]" style={{ color: scenery.ink, fontVariant: ["tabular-nums"] }}>
         {parts.length ? parts.join(" · ") : "Log a workout to start your week."}
       </Text>
     </View>

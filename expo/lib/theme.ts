@@ -47,6 +47,24 @@ export const palette = {
   },
 } as const;
 
+// The woodland photo behind the week card is dark in both schemes, so what sits on it does not change with the scheme.
+export const scenery = {
+  ink: "#ffffff",
+  inkSoft: "rgba(255,255,255,0.85)",
+  sun: "#ffd166",
+  restDay: "rgba(255,255,255,0.4)",
+  scrim: ["rgba(6,22,12,0.35)", "rgba(6,22,12,0.55)", "rgba(6,22,12,0.88)"],
+} as const;
+
+// One lively color per kind of workout, read with white icons in both schemes.
+export const activityColors = {
+  hike: "#2e8b4f",
+  weights: "#dc6426",
+  treadmill: "#2779c9",
+  stairs: "#8553c4",
+  ink: "#ffffff",
+} as const;
+
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
 
