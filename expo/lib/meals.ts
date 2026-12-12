@@ -133,6 +133,48 @@ export function portion(food: Pick<Food, "basis" | "per">, amount: number): Nutr
   return { calories: Math.round(food.per.calories * k), protein: g(food.per.protein), carbs: g(food.per.carbs), fat: g(food.per.fat) };
 }
 
+/** How an amount eaten is entered: a count of servings, or a weight. */
+export type Measure = "serving" | "g" | "oz";
+export const MEASURE_LABEL: Record<Measure, string> = { serving: "Servings", g: "Grams", oz: "Ounces" };
+const GRAMS_PER_OUNCE = 28.3495;
+
+/** The weight of one serving in grams, read from its label ("30 g", "1 bar (45g)", "6 oz"); 0 when the label gives no weight. */
+export function servingGrams(label: string): number {
+  const g = /(\d+(?:[.,]\d+)?)\s*(?:g|grams?)\b/i.exec(label);
+  if (g) return num(g[1].replace(",", "."));
+  const oz = /(\d+(?:[.,]\d+)?)\s*(?:oz|ounces?)\b/i.exec(label);
+  return oz ? Math.round(num(oz[1].replace(",", ".")) * GRAMS_PER_OUNCE * 10) / 10 : 0;
+}
+
+/** The ways an amount of this food can be entered. A weight needs the food's figures per 100 g or a serving with a known weight. */
+export function measuresFor(food: Pick<Food, "basis" | "servingLabel">): Measure[] {
+  if (food.basis === "100g") return ["g", "oz"];
+  return servingGrams(food.servingLabel) ? ["serving", "g", "oz"] : ["serving"];
+}
+
+/** An amount in a measure as the amount `portion` takes: servings for a serving basis, grams for a 100 g basis. */
+function baseAmount(food: Pick<Food, "basis" | "servingLabel">, amount: number, measure: Measure): number {
+  if (measure === "serving") return amount;
+  const grams = measure === "oz" ? amount * GRAMS_PER_OUNCE : amount;
+  if (food.basis === "100g") return grams;
+  const one = servingGrams(food.servingLabel);
+  return one ? grams / one : 0;
+}
+
+/** What was eaten when the amount is given in servings, grams or ounces. */
+export function portionBy(food: Pick<Food, "basis" | "servingLabel" | "per">, amount: number, measure: Measure): Nutrition {
+  return portion(food, baseAmount(food, amount, measure));
+}
+
+/** The same amount of food in another measure, rounded the way it is typed: servings to two decimals, weights to one. */
+export function convertAmount(food: Pick<Food, "basis" | "servingLabel">, amount: number, from: Measure, to: Measure): number {
+  if (from === to) return amount;
+  const base = baseAmount(food, amount, from);
+  const grams = food.basis === "100g" ? base : base * servingGrams(food.servingLabel);
+  if (to === "serving") return Math.round(base * 100) / 100;
+  return Math.round((to === "oz" ? grams / GRAMS_PER_OUNCE : grams) * 10) / 10;
+}
+
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export type DayTotals = Nutrition & { count: number };

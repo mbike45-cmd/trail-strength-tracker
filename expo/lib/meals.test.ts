@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { cleanBarcode, dayTotals, findSavedFood, foodFromOpenFoodFacts, foodsFromSearch, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
+import { cleanBarcode, convertAmount, measuresFor, portionBy, servingGrams, dayTotals, findSavedFood, foodFromOpenFoodFacts, foodsFromSearch, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
 
 const meal = (over: Partial<Meal>): Meal => ({ id: "m", date: new Date(2026, 11, 11, 12).toISOString(), slot: "lunch", name: "Soup", calories: 300, protein: 10, carbs: 30, fat: 8, ...over });
 
@@ -125,4 +125,32 @@ test("a name search keeps products with a name and calories, scaled to their ser
     { barcode: "20047559", name: "Yogurt Greek Style", brand: "", basis: "100g", servingLabel: "", per: { calories: 121, protein: 0, carbs: 0, fat: 10 } },
   ]);
   expect(foodsFromSearch({ hits: "oops" })).toEqual([]);
+});
+
+const yogurt = { basis: "serving" as const, servingLabel: "1 container (170 g)", per: { calories: 100, protein: 17, carbs: 6, fat: 0 } };
+
+test("a serving's weight is read from its label", () => {
+  expect(servingGrams("1 container (170 g)")).toBe(170);
+  expect(servingGrams("30g")).toBe(30);
+  expect(servingGrams("2 oz")).toBe(56.7);
+  expect(servingGrams("1 slice")).toBe(0);
+});
+
+test("a weight is offered only when the serving's weight is known", () => {
+  expect(measuresFor(yogurt)).toEqual(["serving", "g", "oz"]);
+  expect(measuresFor({ basis: "serving", servingLabel: "1 slice" })).toEqual(["serving"]);
+  expect(measuresFor({ basis: "100g", servingLabel: "" })).toEqual(["g", "oz"]);
+});
+
+test("nutrition follows the amount in servings, grams or ounces", () => {
+  expect(portionBy(yogurt, 2, "serving").calories).toBe(200);
+  expect(portionBy(yogurt, 85, "g")).toEqual({ calories: 50, protein: 8.5, carbs: 3, fat: 0 });
+  expect(portionBy(yogurt, 6, "oz").calories).toBe(100);
+  expect(portionBy({ basis: "100g", servingLabel: "", per: yogurt.per }, 50, "g").calories).toBe(50);
+});
+
+test("switching the measure keeps the same amount of food", () => {
+  expect(convertAmount(yogurt, 1, "serving", "g")).toBe(170);
+  expect(convertAmount(yogurt, 170, "g", "oz")).toBe(6);
+  expect(convertAmount(yogurt, 85, "g", "serving")).toBe(0.5);
 });

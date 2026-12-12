@@ -11,15 +11,17 @@ import { useToast } from "@/components/ui/Toast";
 import { searchFoodDatabase } from "@/lib/food-lookup";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { findSavedFood, MIN_FOOD_QUERY, portion, SLOT_LABEL, slotForHour, SLOTS, type Food, type Meal, type MealSlot, type Nutrition } from "@/lib/meals";
+import { convertAmount, findSavedFood, MEASURE_LABEL, measuresFor, MIN_FOOD_QUERY, portionBy, SLOT_LABEL, slotForHour, SLOTS, type Food, type Meal, type MealSlot, type Measure, type Nutrition } from "@/lib/meals";
 import { deleteMeal, newId, saveFood, saveMeal, useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { formatNumber, parseNumber } from "@/lib/workouts";
 
-type Draft = { slot: MealSlot; date: Date; name: string; amount: string; calories: string; protein: string; carbs: string; fat: string };
+type Draft = { slot: MealSlot; date: Date; name: string; amount: string; measure: Measure; calories: string; protein: string; carbs: string; fat: string };
 
 // A stored number as the text of its field: empty when nothing was entered.
+// A food starts at one serving, or 100 g when its figures are per 100 g.
+const startFor = (f: Food): { amount: number; measure: Measure } => (f.basis === "100g" ? { amount: 100, measure: "g" } : { amount: 1, measure: "serving" });
 const text = (n: number, digits = 1) => (n ? formatNumber(n, digits).replace(/,/g, "") : "");
 const fields = (n: Nutrition) => ({ calories: text(n.calories, 0), protein: text(n.protein), carbs: text(n.carbs), fat: text(n.fat) });
 
@@ -93,13 +95,14 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
   const [food, setFood] = useState(initialFood);
   const [search, setSearch] = useState<Search>({ state: "idle" });
   const [d, setD] = useState<Draft>(() => {
-    const startAmount = food?.basis === "100g" ? 100 : 1;
+    const start = food ? startFor(food) : undefined;
     return {
       slot: existing?.slot ?? slotForHour(new Date().getHours()),
       date: existing ? new Date(existing.date) : new Date(),
       name: existing?.name ?? food?.name ?? "",
-      amount: food ? String(startAmount) : "",
-      ...fields(existing ?? (food ? portion(food, startAmount) : { calories: 0, protein: 0, carbs: 0, fat: 0 })),
+      amount: start ? String(start.amount) : "",
+      measure: start?.measure ?? "serving",
+      ...fields(existing ?? (food && start ? portionBy(food, start.amount, start.measure) : { calories: 0, protein: 0, carbs: 0, fat: 0 })),
     };
   });
   const { myFoods } = useStore();
@@ -125,10 +128,18 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
   };
   const pick = (f: Food) => {
     tick();
-    const amount = f.basis === "100g" ? 100 : 1;
+    const start = startFor(f);
     setFood(f);
-    set({ name: f.name, amount: String(amount), ...fields(portion(f, amount)) });
+    set({ name: f.name, amount: String(start.amount), measure: start.measure, ...fields(portionBy(f, start.amount, start.measure)) });
     setSearch({ state: "idle" });
+  };
+  const measures = food ? measuresFor(food) : [];
+  // Switching between servings, grams and ounces keeps the same amount of food.
+  const changeMeasure = (measure: Measure) => {
+    if (!food) return;
+    tick();
+    const amount = convertAmount(food, parseNumber(d.amount), d.measure, measure);
+    set({ measure, amount: amount ? String(amount) : "", ...fields(portionBy(food, amount, measure)) });
   };
   const leave = () => {
     if (router.canGoBack()) router.back();
@@ -225,12 +236,17 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
           </Group>
         )}
         <Group title="Nutrition" footer={source}>
+          {food && measures.length > 1 ? (
+            <View className="px-inset py-item">
+              <SegmentedControl options={measures.map((value) => ({ label: MEASURE_LABEL[value], value }))} value={d.measure} onChange={changeMeasure} />
+            </View>
+          ) : null}
           {food ? (
             <Field
-              label={food.basis === "serving" ? "Servings" : "Amount"}
-              unit={food.basis === "serving" ? undefined : "g"}
+              label={d.measure === "serving" ? "Servings" : "Amount"}
+              unit={d.measure === "serving" ? undefined : d.measure}
               value={d.amount}
-              onChangeText={(amount) => set({ amount, ...fields(portion(food, parseNumber(amount))) })}
+              onChangeText={(amount) => set({ amount, ...fields(portionBy(food, parseNumber(amount), d.measure)) })}
               {...number}
             />
           ) : null}
