@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { lastSetsFor, parseDuration, parseNumber, speedMph, totalVolume, weekSummary, type Workout } from "./workouts";
+import { CURL_NAME, curlKind, lastSetsFor, parseDuration, parseNumber, speedMph, totalVolume, weekSummary, type Workout } from "./workouts";
 
 const base = { minutes: 60, notes: "" };
 
@@ -138,4 +138,13 @@ describe("editing the suggested week", () => {
     const next = editPlanDay(plan, "Monday", { ...plan.days[0]!, activity: "rest", title: "" });
     expect(next.days[0]).toMatchObject({ activity: "rest", title: "Rest day", minutes: 0, steps: [] });
   });
+});
+
+test("curls are either dumbbell or curl bar, each under its own name", () => {
+  expect(curlKind(CURL_NAME.dumbbell)).toBe("dumbbell");
+  expect(curlKind(" curl bar curls ")).toBe("bar");
+  expect(curlKind("Bench press")).toBeUndefined();
+  const list: Workout[] = [{ id: "a", minutes: 30, notes: "", type: "weights", date: "2026-12-01T10:00:00.000Z", name: "", exercises: [{ name: CURL_NAME.dumbbell, sets: [{ reps: 10, lb: 25 }] }] }];
+  expect(lastSetsFor(list, CURL_NAME.dumbbell)).toEqual([{ reps: 10, lb: 25 }]);
+  expect(lastSetsFor(list, CURL_NAME.bar)).toBeUndefined();
 });

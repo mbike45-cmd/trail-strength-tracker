@@ -126,6 +126,20 @@ export function weekSummary(workouts: Workout[], now: Date): WeekSummary {
   return out;
 }
 
+export type CurlKind = "dumbbell" | "bar";
+/** Curls are logged under one name per kind of weight, so each keeps its own history. */
+export const CURL_NAME: Record<CurlKind, string> = { dumbbell: "Dumbbell curls", bar: "Curl bar curls" };
+export const CURL_KINDS: { label: string; value: CurlKind }[] = [
+  { label: "Dumbbell", value: "dumbbell" },
+  { label: "Curl bar", value: "bar" },
+];
+
+/** Which kind of curl an exercise name is, or undefined when it is not one of the two. */
+export function curlKind(name: string): CurlKind | undefined {
+  const key = name.trim().toLowerCase();
+  return CURL_KINDS.find((k) => CURL_NAME[k.value].toLowerCase() === key)?.value;
+}
+
 /** Exercise names from past sessions, most used first. */
 export function exerciseNames(workouts: Workout[]): string[] {
   const counts = new Map<string, number>();

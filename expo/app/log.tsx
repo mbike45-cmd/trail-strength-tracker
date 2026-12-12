@@ -15,6 +15,9 @@ import { newId, saveWorkout, useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import {
+  CURL_KINDS,
+  CURL_NAME,
+  curlKind,
   exerciseNames,
   formatDuration,
   formatNumber,
@@ -57,7 +60,7 @@ type Draft = {
   steps: string;
 };
 
-const COMMON_EXERCISES = ["Bench press", "Squat", "Deadlift", "Overhead press", "Barbell row", "Lat pulldown", "Bicep curl", "Leg press"];
+const COMMON_EXERCISES = ["Bench press", "Squat", "Deadlift", "Overhead press", "Barbell row", "Lat pulldown", "Leg press"];
 const TYPES: { label: string; value: WorkoutType }[] = [
   { label: "Hike", value: "hike" },
   { label: "Weights", value: "weights" },
@@ -176,7 +179,8 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
     });
   };
   const used = new Set(d.exercises.map((e) => e.name.trim().toLowerCase()));
-  const suggestions = [...new Set([...exerciseNames(mine), ...COMMON_EXERCISES])].filter((x) => !used.has(x.toLowerCase())).slice(0, 6);
+  // "Curls" is always offered first; the dumbbell or curl bar choice appears once it is picked.
+  const suggestions = ["Curls", ...new Set([...exerciseNames(mine).filter((x) => !curlKind(x)), ...COMMON_EXERCISES])].filter((x) => !used.has(x.toLowerCase())).slice(0, 6);
 
   const save = () => {
     const result = build(d, units, existing);
@@ -268,6 +272,11 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
                       </Pressable>
                     ) : null}
                   </View>
+                  {curlKind(e.name) ? (
+                    <View className="min-h-[52px] justify-center px-inset py-2">
+                      <SegmentedControl options={CURL_KINDS} value={curlKind(e.name)!} onChange={(kind) => pick(e, CURL_NAME[kind])} />
+                    </View>
+                  ) : null}
                   {e.sets.map((s, j) => (
                     <View key={s.key} className="min-h-[52px] flex-row items-center gap-stack pl-inset">
                       <Text className="flex-1 text-[17px]">Set {j + 1}</Text>
@@ -321,7 +330,7 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
                       <Pressable
                         key={name}
                         accessibilityRole="button"
-                        onPress={() => pick(e, name)}
+                        onPress={() => pick(e, name === "Curls" ? CURL_NAME.dumbbell : name)}
                         className="min-h-[44px] justify-center rounded-full bg-secondary px-inset active:opacity-70"
                       >
                         <Text className="text-[15px]">{name}</Text>
