@@ -67,11 +67,8 @@ const num = (v: unknown): number => {
   return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-/** Reads an Open Food Facts product answer; null when the barcode is unknown or carries no name. */
-export function foodFromOpenFoodFacts(barcode: string, json: unknown): Food | null {
-  const root = json as { status?: unknown; product?: Record<string, unknown> } | null;
-  const p = root?.product;
-  if (!p || root?.status === 0) return null;
+/** One Open Food Facts product as a food; null when it carries no name. */
+function foodFromProduct(barcode: string, p: Record<string, unknown>): Food | null {
   const name = typeof p.product_name === "string" ? p.product_name.trim() : "";
   if (!name) return null;
   const n = (p.nutriments ?? {}) as Record<string, unknown>;
@@ -92,6 +89,41 @@ export function foodFromOpenFoodFacts(barcode: string, json: unknown): Food | nu
     servingLabel: hasServing && typeof p.serving_size === "string" ? p.serving_size.trim() : "",
     per: hasServing ? serving : read("100g"),
   };
+}
+
+/** Reads an Open Food Facts product answer; null when the barcode is unknown or carries no name. */
+export function foodFromOpenFoodFacts(barcode: string, json: unknown): Food | null {
+  const root = json as { status?: unknown; product?: Record<string, unknown> } | null;
+  const p = root?.product;
+  if (!p || root?.status === 0) return null;
+  return foodFromProduct(barcode, p);
+}
+
+/** The shortest food name worth sending to the food database. */
+export const MIN_FOOD_QUERY = 2;
+
+/** Reads an Open Food Facts name search: only products with a name and calories, since the point is to fill in nutrition.
+ * The search gives figures per 100 g and the serving's weight, so a product with a serving is scaled to it. */
+export function foodsFromSearch(json: unknown, limit = 8): Food[] {
+  const hits = (json as { hits?: unknown } | null)?.hits;
+  if (!Array.isArray(hits)) return [];
+  const out: Food[] = [];
+  for (const hit of hits) {
+    if (!hit || typeof hit !== "object") continue;
+    const p = hit as Record<string, unknown>;
+    // Brands arrive as a list tagged with a language ("xx:Chobani").
+    const brands = Array.isArray(p.brands) && typeof p.brands[0] === "string" ? p.brands[0].replace(/^[a-z]{2}:/, "") : p.brands;
+    const base = foodFromProduct(typeof p.code === "string" ? cleanBarcode(p.code) : "", { ...p, brands });
+    if (!base || !(base.per.calories > 0)) continue;
+    const grams = num(p.serving_quantity);
+    const label = typeof p.serving_size === "string" ? p.serving_size.trim() : "";
+    if (base.basis === "100g" && grams && grams !== 100 && label) {
+      const one = portion(base, grams);
+      out.push({ ...base, basis: "serving", servingLabel: label, per: one });
+    } else out.push(base);
+    if (out.length === limit) break;
+  }
+  return out;
 }
 
 /** What was eaten: `amount` is servings for a serving basis, grams for a 100 g basis. Calories whole, grams to one decimal. */

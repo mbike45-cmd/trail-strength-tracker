@@ -15,7 +15,7 @@ import { space } from "@/lib/theme";
 const PRIVACY = [
   "Your workouts and meals are stored on this phone and are not uploaded.",
   "Foods you add to My foods stay on this phone. One is sent to Open Food Facts, a public food database, only when you tap to share it, under your own Open Food Facts account; that account's username and password are kept on this phone.",
-  "When you scan a barcode, only the barcode number is sent to Open Food Facts, a public food database, to look the food up.",
+  "When you scan a barcode, only the barcode number is sent to Open Food Facts, a public food database, to look the food up. When you tap Look up nutrition on a meal, only the food name you typed is sent there.",
   "If you create an account, Cairn keeps your email address so you can sign in.",
   "When you ask for a training week, your goal and a short summary of your last four weeks of workouts (without your notes) are sent to an AI model to write it. Cairn does not store them.",
   "Samsung Health data is only read on this phone, when you import it.",

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { cleanBarcode, dayTotals, findSavedFood, foodFromOpenFoodFacts, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
+import { cleanBarcode, dayTotals, findSavedFood, foodFromOpenFoodFacts, foodsFromSearch, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
 
 const meal = (over: Partial<Meal>): Meal => ({ id: "m", date: new Date(2026, 11, 11, 12).toISOString(), slot: "lunch", name: "Soup", calories: 300, protein: 10, carbs: 30, fat: 8, ...over });
 
@@ -109,4 +109,20 @@ test("what is sent to Open Food Facts is per serving and leaves out empty figure
     nutriment_carbohydrates: "27",
     nutriment_carbohydrates_unit: "g",
   });
+});
+
+test("a name search keeps products with a name and calories, scaled to their serving", () => {
+  const foods = foodsFromSearch({
+    hits: [
+      { code: "0894700010137", product_name: "Greek Yogurt Nonfat Plain", brands: ["xx:Chobani", "xx:Other"], serving_size: "1 container (150 g)", serving_quantity: 150, nutriments: { "energy-kcal_100g": 60, proteins_100g: 10, carbohydrates_100g: 4 } },
+      { code: "20047559", product_name: "Yogurt Greek Style", brands: null, nutriments: { "energy-kcal_100g": 121, fat_100g: 10 } },
+      { code: "111", product_name: "No calories", nutriments: { fat_100g: 3 } },
+      { code: "5201054017432", product_name: "", nutriments: { "energy-kcal_100g": 90 } },
+    ],
+  });
+  expect(foods).toEqual([
+    { barcode: "0894700010137", name: "Greek Yogurt Nonfat Plain", brand: "Chobani", basis: "serving", servingLabel: "1 container (150 g)", per: { calories: 90, protein: 15, carbs: 6, fat: 0 } },
+    { barcode: "20047559", name: "Yogurt Greek Style", brand: "", basis: "100g", servingLabel: "", per: { calories: 121, protein: 0, carbs: 0, fat: 10 } },
+  ]);
+  expect(foodsFromSearch({ hits: "oops" })).toEqual([]);
 });
