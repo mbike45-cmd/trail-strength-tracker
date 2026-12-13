@@ -3,17 +3,33 @@ import type { ReactNode } from "react";
 
 import { APP_NAME, CONTACT_EMAIL } from "@/lib/site";
 
-export function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
+export function LegalPage({
+  title,
+  intro,
+  children,
+}: {
+  title: string;
+  intro: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="bg-background text-foreground min-h-screen">
       <header className="border-border border-b">
         <nav className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 text-sm">
           <span className="truncate font-semibold">{APP_NAME}</span>
           <span className="flex shrink-0 gap-4">
-            <Link to="/privacy" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline" activeProps={{ className: "text-foreground" }}>
+            <Link
+              to="/privacy"
+              className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+              activeProps={{ className: "text-foreground" }}
+            >
               Privacy
             </Link>
-            <Link to="/delete-account" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline" activeProps={{ className: "text-foreground" }}>
+            <Link
+              to="/delete-account"
+              className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+              activeProps={{ className: "text-foreground" }}
+            >
               Delete account
             </Link>
           </span>
@@ -44,7 +60,8 @@ export function Contact() {
   return (
     <Section title="Contact">
       <p>
-        Questions or requests about your data: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Questions or requests about your data:{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </Section>
   );
