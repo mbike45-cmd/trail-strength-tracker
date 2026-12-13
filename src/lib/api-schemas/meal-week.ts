@@ -47,3 +47,11 @@ export const MealRecipe = z.object({
   // The preparation steps in order, one action each.
   steps: z.array(z.string()),
 });
+
+/** How many alternatives a meal comes with. Fewer options means a shorter, cheaper answer from the model. */
+export const OPTIONS_PER_MEAL = 2;
+
+/** Keeps at most `max` options per meal, so an answer with extras never reaches the phone. */
+export function capOptions(week: z.output<typeof MealWeek>, max: number): z.output<typeof MealWeek> {
+  return { ...week, days: week.days.map((d) => ({ ...d, meals: d.meals.map((m) => ({ ...m, options: m.options.slice(0, max) })) })) };
+}

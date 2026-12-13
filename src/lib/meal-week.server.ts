@@ -1,7 +1,7 @@
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import type { z } from "zod/v4";
 
-import { MealRecipe, type MealRecipeInput, MealWeek, type MealWeekInput } from "./api-schemas/meal-week";
+import { capOptions, MealRecipe, type MealRecipeInput, MealWeek, type MealWeekInput, OPTIONS_PER_MEAL } from "./api-schemas/meal-week";
 
 /** A failure the caller can be told about; the route turns it into the response status. */
 export class MealWeekError extends Error {
@@ -19,9 +19,9 @@ const INSTRUCTIONS = `You are a practical meal planner inside a workout tracker 
 Suggest one week of low-calorie, high-protein meals, Monday to Sunday, built from the foods they say they like.
 Rules:
 - Exactly seven days in order. Every day has exactly four meals in this order: breakfast, lunch, dinner, snack.
-- Every meal has exactly three options to choose between. The three options are clearly different dishes, use different main protein foods wherever the list allows, and are about the same calories (within 60).
+- Every meal has exactly two options to choose between, never more. The two options are clearly different dishes, use different main protein foods wherever the list allows, and are about the same calories (within 60).
 - Build meals mainly from the listed foods; ordinary staples (oil, herbs, spices, onion, garlic, lemon, stock) are fine. Never use anything from the "leave out" line.
-- A day's first options together land within 100 calories of the daily target, and so do its second options and its third options. Never plan a day under 1200 calories.
+- A day's first options together land within 100 calories of the daily target, and so do its second options. Never plan a day under 1200 calories.
 - High protein: each day reaches at least 1.0 g of protein per 10 calories of the target divided by 1.2 (about 30% of calories or more from protein), with every breakfast, lunch and dinner option at 25 g protein or more and every snack option at 10 g or more.
 - Variety: no option name repeats within a day, and no option appears more than twice in the week. Rotate the listed foods so most of them are used.
 - Simple home cooking, 30 minutes or less, ordinary supermarket ingredients.
@@ -124,7 +124,7 @@ export async function suggestMealWeek(input: z.output<typeof MealWeekInput>): Pr
   const week = MealWeek.safeParse(await ask("meal week", INSTRUCTIONS, prompt, FORMAT, FAILED));
   const whole = week.success && week.data.days.length === 7 && week.data.days.every((d) => d.meals.length > 0 && d.meals.every((m) => m.options.length > 0));
   if (!week.success || !whole) throw new MealWeekError(502, FAILED);
-  return week.data;
+  return capOptions(week.data, OPTIONS_PER_MEAL);
 }
 
 const RECIPE_INSTRUCTIONS = `You write the recipe for one meal from a week of low-calorie, high-protein meals planned for one active adult.
