@@ -48,7 +48,11 @@
         "android.permission.health.READ_ELEVATION_GAINED",
         "android.permission.health.READ_FLOORS_CLIMBED",
         "android.permission.health.READ_TOTAL_CALORIES_BURNED"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundColor": "#216b40"
+      }
     }
   }
 }
