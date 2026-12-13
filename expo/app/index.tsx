@@ -98,7 +98,7 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 export default function Home() {
-  const { workouts, meals, units, loaded, plan, goal, daysPerWeek } = useStore();
+  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan } = useStore();
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -178,6 +178,19 @@ export default function Home() {
                       {eaten.count
                         ? `${formatNumber(eaten.calories, 0)} cal today · ${eaten.count} ${eaten.count === 1 ? "meal" : "meals"}`
                         : "Log what you eat, or scan a barcode"}
+                    </Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
+                </View>
+              </Pressable>
+            </Link>
+            <Link href="/meal-plan" asChild>
+              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
+                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+                  <View className="flex-1">
+                    <Text className="text-[17px] font-semibold">{mealPlan ? "Your meal week" : "Meal ideas for the week"}</Text>
+                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
+                      {mealPlan ? `High protein · about ${formatNumber(mealPlan.calories, 0)} cal a day` : "Low-calorie, high-protein meals from foods you like"}
                     </Text>
                   </View>
                   <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />

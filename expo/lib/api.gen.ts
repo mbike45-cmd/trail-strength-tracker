@@ -13,6 +13,36 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface SuggestMealWeekInput {
+  /**
+   * @minItems 3
+   * @maxItems 40
+   */
+  foods: string[];
+  calories: number;
+  avoid: string;
+}
+export interface SuggestMealWeekOutput {
+  overview: string;
+  days: {
+    day: string;
+    meals: {
+      slot: string;
+      options: {
+        name: string;
+        portion: string;
+        calories: number;
+        protein: number;
+        carbs: number;
+        fat: number;
+      }[];
+    }[];
+  }[];
+}
+export function suggestMealWeek(input: SuggestMealWeekInput): Promise<SuggestMealWeekOutput> {
+  return api.post<SuggestMealWeekOutput>(`/api/public/meal-week`, input);
+}
+
 export interface SuggestTrainingWeekInput {
   goal: string;
   daysPerWeek: number;

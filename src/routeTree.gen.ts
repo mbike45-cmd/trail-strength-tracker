@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicMealWeekRouteImport } from './routes/api/public/meal-week'
 import { Route as ApiPublicTrainingWeekRouteImport } from './routes/api/public/training-week'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
@@ -30,6 +31,11 @@ const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMealWeekRoute = ApiPublicMealWeekRouteImport.update({
+  id: '/api/public/meal-week',
+  path: '/api/public/meal-week',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrainingWeekRoute = ApiPublicTrainingWeekRouteImport.update({
   id: '/api/public/training-week',
   path: '/api/public/training-week',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -60,6 +68,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -69,6 +78,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
@@ -76,6 +86,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
   id:
@@ -83,6 +94,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
@@ -91,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicMealWeekRoute: typeof ApiPublicMealWeekRoute
   ApiPublicTrainingWeekRoute: typeof ApiPublicTrainingWeekRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -118,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/meal-week': {
+      id: '/api/public/meal-week'
+      path: '/api/public/meal-week'
+      fullPath: '/api/public/meal-week'
+      preLoaderRoute: typeof ApiPublicMealWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/training-week': {
       id: '/api/public/training-week'
       path: '/api/public/training-week'
@@ -139,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicMealWeekRoute: ApiPublicMealWeekRoute,
   ApiPublicTrainingWeekRoute: ApiPublicTrainingWeekRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

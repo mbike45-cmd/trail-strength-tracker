@@ -46,7 +46,10 @@ export default function MealsScreen() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ ...header, title: "Meals" }} />
-      <HeaderActions actions={[{ icon: "book", label: "My foods", onPress: () => router.push("/foods") }]} />
+      <HeaderActions actions={[
+          { icon: "sparkles", label: "Meal ideas", onPress: () => router.push("/meal-plan") },
+          { icon: "book", label: "My foods", onPress: () => router.push("/foods") },
+        ]} />
       <FlatList
         data={rows}
         keyExtractor={(r) => r.key}
