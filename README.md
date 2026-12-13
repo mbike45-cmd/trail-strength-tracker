@@ -1,14 +1,16 @@
-# Welcome to your Lovable project
+# Trail & Strength Tracker
+
+Build me an  Android app for tracking my daily exercise habits such as hiking and weightlifting at the gym, I would like to have it connect to AllTrails or Samsung Health if that is possible. If this is not possible then add a way in the app for me to record distances and the location where I hiked and other variables. I would like to be able to record similar information for my weight workouts such as reps, weight amount, and name of the exercise. Also include options for gym treadmill and stairmaster workouts to make it as comprehensive as possible.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7da4f321-e72c-47cd-871f-0c9fe06af4b5).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +22,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
