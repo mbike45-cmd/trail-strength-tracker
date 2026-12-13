@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicMealRecipeRouteImport } from './routes/api/public/meal-recipe'
 import { Route as ApiPublicMealWeekRouteImport } from './routes/api/public/meal-week'
 import { Route as ApiPublicTrainingWeekRouteImport } from './routes/api/public/training-week'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -29,6 +30,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   id: '/api/public/account',
   path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMealRecipeRoute = ApiPublicMealRecipeRouteImport.update({
+  id: '/api/public/meal-recipe',
+  path: '/api/public/meal-recipe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMealWeekRoute = ApiPublicMealWeekRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-recipe'
     | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-recipe'
     | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/reset-password'
     | '/api/public/account'
+    | '/api/public/meal-recipe'
     | '/api/public/meal-week'
     | '/api/public/training-week'
     | '/api/public/version'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicMealRecipeRoute: typeof ApiPublicMealRecipeRoute
   ApiPublicMealWeekRoute: typeof ApiPublicMealWeekRoute
   ApiPublicTrainingWeekRoute: typeof ApiPublicTrainingWeekRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/account'
       fullPath: '/api/public/account'
       preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/meal-recipe': {
+      id: '/api/public/meal-recipe'
+      path: '/api/public/meal-recipe'
+      fullPath: '/api/public/meal-recipe'
+      preLoaderRoute: typeof ApiPublicMealRecipeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/meal-week': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicMealRecipeRoute: ApiPublicMealRecipeRoute,
   ApiPublicMealWeekRoute: ApiPublicMealWeekRoute,
   ApiPublicTrainingWeekRoute: ApiPublicTrainingWeekRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

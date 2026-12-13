@@ -28,3 +28,22 @@ export const MealWeekMeal = z.object({
 export const MealWeekDay = z.object({ day: z.string(), meals: z.array(MealWeekMeal) });
 
 export const MealWeek = z.object({ overview: z.string(), days: z.array(MealWeekDay) });
+
+// What the phone shares to get the recipe for one suggested meal: that meal's own name, amounts and figures,
+// plus the same leave-out line. Nothing else about the person is part of it.
+export const MealRecipeInput = z.object({
+  name: z.string().trim().min(1).max(120),
+  portion: z.string().trim().max(200),
+  calories: z.number().min(0).max(4000),
+  protein: z.number().min(0).max(500),
+  avoid: z.string().trim().max(200),
+});
+
+export const MealRecipe = z.object({
+  // Total time from start to plate, in minutes.
+  minutes: z.number(),
+  // One line per ingredient, amount first.
+  ingredients: z.array(z.string()),
+  // The preparation steps in order, one action each.
+  steps: z.array(z.string()),
+});

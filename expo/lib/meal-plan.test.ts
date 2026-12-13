@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { chooseOption, chosenIdea, dayPlanTotals, DEFAULT_PREFS, mealFromIdea, prefsProblem, toggleFood, toMealPlan, weekdayName } from "./meal-plan";
+import { chooseOption, chosenIdea, dayPlanTotals, DEFAULT_PREFS, mealFromIdea, prefsProblem, toggleFood, toMealPlan, toRecipe, weekdayName, withRecipe, ideaAt } from "./meal-plan";
 
 const idea = (name: string, calories: number, protein: number) => ({ name, portion: "1 plate", calories, protein, carbs: 20, fat: 5 });
 const week = {
@@ -59,4 +59,23 @@ test("a suggested meal is logged with its own figures, and an unknown slot becom
 test("the plan's day for a date is its weekday", () => {
   expect(weekdayName(new Date(2026, 11, 13))).toBe("Sunday");
   expect(weekdayName(new Date(2026, 11, 14))).toBe("Monday");
+});
+
+test("a recipe is kept on the one option it was written for, and the picks stay", () => {
+  const plan = chooseOption(toMealPlan(week, 1800, "now"), "Monday", "lunch", 1);
+  const recipe = { minutes: 15, ingredients: ["1 tortilla", "1 can tuna"], steps: ["Mix.", "Wrap."] };
+  const next = withRecipe(plan, "Monday", "lunch", 1, recipe);
+  expect(ideaAt(next, "Monday", "lunch", 1)?.recipe).toEqual(recipe);
+  expect(ideaAt(next, "Monday", "lunch", 0)?.recipe).toBeUndefined();
+  expect(next.days[0].meals[1].chosen).toBe(1);
+  expect(ideaAt(next, "Friday", "lunch", 0)).toBeUndefined();
+});
+
+test("a recipe is cleaned before it is kept: blank lines and step numbers go, and an empty one is refused", () => {
+  expect(toRecipe({ minutes: 19.6, ingredients: [" 150 g chicken ", ""], steps: ["1. Heat the pan.", "Step 2: Cook 6 minutes.", " "] })).toEqual({
+    minutes: 20,
+    ingredients: ["150 g chicken"],
+    steps: ["Heat the pan.", "Cook 6 minutes."],
+  });
+  expect(toRecipe({ minutes: 10, ingredients: ["Eggs"], steps: [] })).toBeNull();
 });

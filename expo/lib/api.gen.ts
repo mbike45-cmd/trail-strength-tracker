@@ -13,6 +13,22 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface SuggestMealRecipeInput {
+  name: string;
+  portion: string;
+  calories: number;
+  protein: number;
+  avoid: string;
+}
+export interface SuggestMealRecipeOutput {
+  minutes: number;
+  ingredients: string[];
+  steps: string[];
+}
+export function suggestMealRecipe(input: SuggestMealRecipeInput): Promise<SuggestMealRecipeOutput> {
+  return api.post<SuggestMealRecipeOutput>(`/api/public/meal-recipe`, input);
+}
+
 export interface SuggestMealWeekInput {
   /**
    * @minItems 3

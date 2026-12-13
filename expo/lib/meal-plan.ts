@@ -1,8 +1,10 @@
 // Pure logic for the suggested week of meals: no react-native imports, so `bun test` can run it.
 import type { Meal, MealSlot, Nutrition } from "./meals";
 
-/** One way to eat a meal, with its figures. */
-export type MealIdea = Nutrition & { name: string; portion: string };
+/** How to make one suggested meal: total minutes, what goes in and what to do, in order. */
+export type Recipe = { minutes: number; ingredients: string[]; steps: string[] };
+/** One way to eat a meal, with its figures; the recipe is added once the person asks for it. */
+export type MealIdea = Nutrition & { name: string; portion: string; recipe?: Recipe };
 /** A meal of the day with its alternatives; `chosen` is the index of the one the person picked. */
 export type PlannedMeal = { slot: string; options: MealIdea[]; chosen: number };
 export type MealPlanDay = { day: string; meals: PlannedMeal[] };
@@ -82,6 +84,31 @@ export function chooseOption(plan: MealPlan, day: string, slot: string, index: n
     ...plan,
     days: plan.days.map((d) =>
       d.day !== day ? d : { ...d, meals: d.meals.map((m) => (m.slot === slot && index >= 0 && index < m.options.length ? { ...m, chosen: index } : m)) },
+    ),
+  };
+}
+
+/** The option at a place in the plan, or undefined when the week no longer has it. */
+export function ideaAt(plan: MealPlan | null, day: string, slot: string, index: number): MealIdea | undefined {
+  return plan?.days.find((d) => d.day === day)?.meals.find((m) => m.slot === slot)?.options[index];
+}
+
+const lines = (list: string[]) => list.map((l) => l.trim()).filter(Boolean);
+
+/** A recipe as it is kept: blank lines dropped, a leading "1." or "Step 1:" removed from steps, minutes whole. Null when nothing usable is left. */
+export function toRecipe(raw: Recipe): Recipe | null {
+  const ingredients = lines(raw.ingredients);
+  const steps = lines(raw.steps.map((s) => s.replace(/^\s*(?:step\s*)?\d+\s*[.):-]\s*/i, "")));
+  if (!ingredients.length || !steps.length) return null;
+  return { minutes: Math.round(n(raw.minutes)), ingredients, steps };
+}
+
+/** The plan with a recipe kept on one option of one meal; the picks and every other option stay as they were. */
+export function withRecipe(plan: MealPlan, day: string, slot: string, index: number, recipe: Recipe): MealPlan {
+  return {
+    ...plan,
+    days: plan.days.map((d) =>
+      d.day !== day ? d : { ...d, meals: d.meals.map((m) => (m.slot !== slot ? m : { ...m, options: m.options.map((o, i) => (i === index ? { ...o, recipe } : o)) })) },
     ),
   };
 }

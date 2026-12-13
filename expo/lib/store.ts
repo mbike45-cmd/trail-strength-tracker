@@ -76,6 +76,9 @@ AsyncStorage.getItem(KEY)
   })
   .catch(() => set({ workouts: examples(), meals: exampleMeals(), loaded: true }, false));
 
+/** The store as it is right now, for code that finishes after a wait and must not act on what it saw before. */
+export const getState = (): State => state;
+
 export function useStore(): State {
   return useSyncExternalStore(
     (l) => {

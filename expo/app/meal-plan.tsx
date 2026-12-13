@@ -49,7 +49,7 @@ function problemFor(error: unknown): string {
 
 const slotLabel = (slot: string) => (isMealSlot(slot) ? SLOT_LABEL[slot] : "Meal");
 
-function MealGroup({ meal, onChoose, onLog }: { meal: PlannedMeal; onChoose: (index: number) => void; onLog: () => void }) {
+function MealGroup({ meal, onChoose, onLog, onRecipe }: { meal: PlannedMeal; onChoose: (index: number) => void; onLog: () => void; onRecipe: (index: number) => void }) {
   const c = useThemeColors();
   const label = slotLabel(meal.slot);
   const picked = chosenIdea(meal);
@@ -92,6 +92,15 @@ function MealGroup({ meal, onChoose, onLog }: { meal: PlannedMeal; onChoose: (in
           </Pressable>
         );
       })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Recipe for this ${label.toLowerCase()}`}
+        onPress={() => onRecipe(Math.max(0, picked ? meal.options.indexOf(picked) : 0))}
+        className="min-h-[48px] flex-row items-center gap-item px-inset active:bg-secondary"
+      >
+        <Text className="flex-1 text-[17px] text-primary">Recipe and steps</Text>
+        <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} />
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Log this ${label.toLowerCase()} today`}
@@ -207,6 +216,7 @@ export default function MealPlanScreen() {
                 meal={meal}
                 onChoose={(i) => setMealPlan(chooseOption(plan, day.day, meal.slot, i))}
                 onLog={() => log(meal)}
+                onRecipe={(i) => router.push({ pathname: "/meal-recipe", params: { day: day.day, slot: meal.slot, option: String(i) } })}
               />
             ))}
             <Text className="ml-inset text-[13px] text-muted-foreground">
