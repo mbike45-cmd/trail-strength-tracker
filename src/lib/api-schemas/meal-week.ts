@@ -6,7 +6,20 @@ export const MealWeekInput = z.object({
   foods: z.array(z.string().trim().min(1).max(40)).min(3).max(40),
   calories: z.number().int().min(1200).max(4000),
   avoid: z.string().trim().max(200),
+  // The eating styles the person ticked. Optional and plain text so builds from before it existed, and builds
+  // with styles this server does not know yet, keep working.
+  styles: z.array(z.string().trim().max(40)).max(8).optional(),
 });
+
+/** The eating styles a week can follow; any of them can be combined. */
+export const MEAL_STYLES = ["high-protein", "low-carb", "vegetarian"] as const;
+export type MealStyle = (typeof MEAL_STYLES)[number];
+
+/** The styles to plan for: only ones this server knows, and high protein when none was ticked or sent. */
+export function stylesFor(sent: readonly string[] | undefined): MealStyle[] {
+  const known = MEAL_STYLES.filter((s) => sent?.includes(s));
+  return known.length ? known : ["high-protein"];
+}
 
 // One way to eat a meal, with its figures: calories in kcal, the rest in grams.
 export const MealIdea = z.object({

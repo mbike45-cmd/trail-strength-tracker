@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { chooseOption, chosenIdea, dayPlanTotals, DEFAULT_PREFS, mealFromIdea, prefsProblem, toggleFood, toMealPlan, toRecipe, weekdayName, withRecipe, ideaAt } from "./meal-plan";
+import { chooseOption, chosenIdea, dayPlanTotals, DEFAULT_PREFS, mealFromIdea, prefsProblem, toggleFood, toMealPlan, toRecipe, weekdayName, withRecipe, ideaAt, styleSummary, stylesOf, toggleStyle } from "./meal-plan";
 
 const idea = (name: string, calories: number, protein: number) => ({ name, portion: "1 plate", calories, protein, carbs: 20, fat: 5 });
 const week = {
@@ -78,4 +78,16 @@ test("a recipe is cleaned before it is kept: blank lines and step numbers go, an
     steps: ["Heat the pan.", "Cook 6 minutes."],
   });
   expect(toRecipe({ minutes: 10, ingredients: ["Eggs"], steps: [] })).toBeNull();
+});
+
+test("eating styles can be combined, and a week with none ticked is high protein", () => {
+  expect(stylesOf({})).toEqual(["high-protein"]);
+  const both = toggleStyle(toggleStyle(["high-protein"], "vegetarian"), "low-carb");
+  expect(stylesOf({ styles: both })).toEqual(["high-protein", "low-carb", "vegetarian"]);
+  expect(toggleStyle(both, "high-protein")).toEqual(["vegetarian", "low-carb"]);
+  expect(stylesOf({ styles: [] })).toEqual([]);
+  expect(styleSummary(["low-carb", "vegetarian"])).toBe("Watching carbs · Mainly vegetarian");
+  expect(styleSummary([])).toBe("High protein");
+  expect(styleSummary(undefined)).toBe("High protein");
+  expect(toMealPlan(week, 1800, "now", ["low-carb"]).styles).toEqual(["low-carb"]);
 });

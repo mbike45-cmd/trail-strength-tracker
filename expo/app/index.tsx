@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
 import { dayTotals } from "@/lib/meals";
 import { clearExamples, restoreExamples, setUnits, useStore } from "@/lib/store";
+import { styleSummary } from "@/lib/meal-plan";
 import { symbolProps } from "@/lib/symbols";
 import { scenery, space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -190,7 +191,7 @@ export default function Home() {
                   <View className="flex-1">
                     <Text className="text-[17px] font-semibold">{mealPlan ? "Your meal week" : "Meal ideas for the week"}</Text>
                     <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {mealPlan ? `High protein · about ${formatNumber(mealPlan.calories, 0)} cal a day` : "Low-calorie, high-protein meals from foods you like"}
+                      {mealPlan ? `${styleSummary(mealPlan.styles)} · about ${formatNumber(mealPlan.calories, 0)} cal a day` : "Low-calorie meals from foods you like"}
                     </Text>
                   </View>
                   <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />

@@ -37,6 +37,10 @@ export interface SuggestMealWeekInput {
   foods: string[];
   calories: number;
   avoid: string;
+  /**
+   * @maxItems 8
+   */
+  styles?: string[];
 }
 export interface SuggestMealWeekOutput {
   overview: string;

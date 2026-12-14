@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { capOptions, OPTIONS_PER_MEAL } from "@/lib/api-schemas/meal-week";
+import { capOptions, OPTIONS_PER_MEAL, stylesFor } from "@/lib/api-schemas/meal-week";
 
 const idea = (name: string) => ({ name, portion: "", calories: 400, protein: 35, carbs: 30, fat: 12 });
 
@@ -24,4 +24,12 @@ test("extra options from the model are dropped, fewer are kept as they are", () 
   const capped = capOptions(week, OPTIONS_PER_MEAL);
   expect(capped.days[0]?.meals[0]?.options.map((o) => o.name)).toEqual(["Eggs", "Yogurt"]);
   expect(capped.days[0]?.meals[1]?.options.map((o) => o.name)).toEqual(["Cottage cheese"]);
+});
+
+test("a week follows the ticked eating styles, and is high protein when none is ticked or sent", () => {
+  expect(stylesFor(["vegetarian", "low-carb"])).toEqual(["low-carb", "vegetarian"]);
+  expect(stylesFor(["low-carb"])).toEqual(["low-carb"]);
+  expect(stylesFor([])).toEqual(["high-protein"]);
+  expect(stylesFor(undefined)).toEqual(["high-protein"]);
+  expect(stylesFor(["keto"])).toEqual(["high-protein"]);
 });

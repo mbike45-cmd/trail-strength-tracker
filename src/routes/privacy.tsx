@@ -112,7 +112,8 @@ function Privacy() {
             and a summary of up to four weeks of your own workouts, without your notes.
           </li>
           <li>
-            <strong>Meal ideas:</strong> the foods you ticked, your daily calorie target and
+            <strong>Meal ideas:</strong> the foods you ticked, what you are looking for (such as
+            high protein, low carb or mainly vegetarian), your daily calorie target and
             anything you asked to leave out. The meals you logged and My foods are not sent.
           </li>
           <li>

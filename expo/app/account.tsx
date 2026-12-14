@@ -18,7 +18,7 @@ const PRIVACY = [
   "When you scan a barcode, only the barcode number is sent to Open Food Facts, a public food database, to look the food up. When you tap Look up nutrition on a meal, only the food name you typed is sent there.",
   "If you create an account, Cairn keeps your email address so you can sign in.",
   "When you ask for a training week, your goal and a short summary of your last four weeks of workouts (without your notes) are sent to an AI model to write it. Cairn does not store them.",
-  "When you ask for a week of meal ideas, the foods you ticked, your calorie target and anything you asked to leave out are sent to an AI model to write it. The meals you logged are not sent.",
+  "When you ask for a week of meal ideas, the foods you ticked, what you are looking for (such as high protein, low carb or mainly vegetarian), your calorie target and anything you asked to leave out are sent to an AI model to write it. The meals you logged are not sent.",
   "When you open the recipe for a suggested meal, that meal's name, amounts, calories and protein and your leave-out line are sent to an AI model to write it. The recipe is then kept on this phone.",
   "Samsung Health data is only read on this phone, when you import it.",
   "Deleting your account removes your email address from Cairn straight away.",

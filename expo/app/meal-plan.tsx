@@ -20,10 +20,13 @@ import {
   FOOD_GROUPS,
   isMealSlot,
   MAX_CALORIES,
+  MEAL_STYLES,
   mealFromIdea,
   MIN_CALORIES,
   prefsProblem,
+  stylesOf,
   toggleFood,
+  toggleStyle,
   toMealPlan,
   weekdayName,
   type MealPlanDay,
@@ -120,11 +123,13 @@ export default function MealPlanScreen() {
   const insets = useSafeAreaInsets();
   const header = useHeader();
   const toast = useToast();
+  const c = useThemeColors();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [dayName, setDayName] = useState(() => weekdayName(new Date()));
 
   const prefs = store.mealPrefs;
+  const styles = stylesOf(prefs);
   const plan = store.mealPlan;
   const day: MealPlanDay | undefined = plan?.days.find((d) => d.day === dayName) ?? plan?.days[0];
   const totals = day ? dayPlanTotals(day) : undefined;
@@ -142,9 +147,9 @@ export default function MealPlanScreen() {
     setBusy(true);
     setProblem("");
     try {
-      const week = await suggestMealWeek({ foods: prefs.foods, calories: prefs.calories, avoid: prefs.avoid.trim() });
+      const week = await suggestMealWeek({ foods: prefs.foods, calories: prefs.calories, avoid: prefs.avoid.trim(), styles });
       const previous = store.mealPlan;
-      setMealPlan(toMealPlan(week, prefs.calories, new Date().toISOString()));
+      setMealPlan(toMealPlan(week, prefs.calories, new Date().toISOString(), styles));
       success();
       // A new week replaces the old one and the options picked in it, so it can be brought back.
       if (previous) toast.show({ message: "New meal week ready", action: { label: "Undo", onPress: () => setMealPlan(previous) } });
@@ -225,6 +230,41 @@ export default function MealPlanScreen() {
           </View>
         ) : null}
 
+        <Group title="What are you looking for?" footer="Tick any that apply. With nothing ticked, the week is high protein.">
+          {MEAL_STYLES.map((s) => {
+            const on = styles.includes(s.value);
+            return (
+              <Pressable
+                key={s.value}
+                accessibilityRole="checkbox"
+                aria-checked={on}
+                accessibilityLabel={`${s.label}. ${s.hint}`}
+                onPress={() => {
+                  tick();
+                  setMealPrefs({ ...prefs, styles: toggleStyle(styles, s.value) });
+                }}
+                className="min-h-[60px] flex-row items-center gap-item px-inset py-stack active:bg-secondary"
+              >
+                {on ? (
+                  <SymbolView {...symbolProps("checkmark.circle.fill")} size={24} tintColor={c.primary} />
+                ) : (
+                  <View className="h-[24px] w-[24px] items-center justify-center">
+                    <View className="h-[20px] w-[20px] rounded-full border-2 border-border" />
+                  </View>
+                )}
+                <View className="flex-1">
+                  <Text className="text-[17px] font-semibold" style={{ lineHeight: 22 }}>
+                    {s.label}
+                  </Text>
+                  <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
+                    {s.hint}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </Group>
+
         <View className="gap-item">
           <View className="px-inset">
             <Text className="text-[22px] font-bold">Foods you like</Text>
@@ -260,7 +300,7 @@ export default function MealPlanScreen() {
           ))}
         </View>
 
-        <Group footer="Cairn sends the foods you picked, this calorie target and what to leave out to an AI model to write the week. Your logged meals are not sent.">
+        <Group footer="Cairn sends the foods you picked, what you ticked above, this calorie target and what to leave out to an AI model to write the week. Your logged meals are not sent.">
           <View className="min-h-[52px] justify-center px-inset py-stack">
             <Stepper
               label="Daily calories"

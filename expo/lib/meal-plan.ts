@@ -8,9 +8,35 @@ export type MealIdea = Nutrition & { name: string; portion: string; recipe?: Rec
 /** A meal of the day with its alternatives; `chosen` is the index of the one the person picked. */
 export type PlannedMeal = { slot: string; options: MealIdea[]; chosen: number };
 export type MealPlanDay = { day: string; meals: PlannedMeal[] };
-export type MealPlan = { overview: string; days: MealPlanDay[]; calories: number; createdAt: string };
+/** `styles` is what the week was asked to follow; weeks from before the question existed have none and were high protein. */
+export type MealPlan = { overview: string; days: MealPlanDay[]; calories: number; createdAt: string; styles?: string[] };
 /** What the person asked for last time, so the form starts from it. */
-export type MealPrefs = { foods: string[]; calories: number; avoid: string };
+export type MealPrefs = { foods: string[]; calories: number; avoid: string; styles?: string[] };
+
+/** The eating styles a person can tick; any of them can be combined. */
+export const MEAL_STYLES: { value: string; label: string; hint: string }[] = [
+  { value: "high-protein", label: "High protein", hint: "Plenty of protein in every meal" },
+  { value: "low-carb", label: "Watching carbs", hint: "Little bread, pasta, rice and sugar" },
+  { value: "vegetarian", label: "Mainly vegetarian", hint: "Most meals without meat or fish" },
+];
+const DEFAULT_STYLES = ["high-protein"];
+
+/** The ticked styles in the order they are offered; high protein when none is saved yet. */
+export function stylesOf(prefs: { styles?: string[] }): string[] {
+  const saved = prefs.styles;
+  return saved ? MEAL_STYLES.map((s) => s.value).filter((v) => saved.includes(v)) : DEFAULT_STYLES;
+}
+
+/** The styles with one ticked or unticked. */
+export function toggleStyle(styles: string[], style: string): string[] {
+  return styles.includes(style) ? styles.filter((s) => s !== style) : [...styles, style];
+}
+
+/** The styles in a few words, such as "Watching carbs · Mainly vegetarian"; high protein when there are none. */
+export function styleSummary(styles: string[] | undefined): string {
+  const labels = MEAL_STYLES.filter((s) => styles?.includes(s.value)).map((s) => s.label);
+  return labels.length ? labels.join(" · ") : "High protein";
+}
 
 /** The foods offered to build the week from, in the groups people think of them in. */
 export const FOOD_GROUPS: { title: string; foods: string[] }[] = [
@@ -28,6 +54,7 @@ export const DEFAULT_PREFS: MealPrefs = {
   foods: ["Chicken", "Eggs", "Greek yogurt", "Salmon", "Leafy greens", "Broccoli", "Rice", "Oats", "Berries"],
   calories: 1800,
   avoid: "",
+  styles: DEFAULT_STYLES,
 };
 
 /** The list with the food added, or removed when it was already ticked. */
@@ -48,11 +75,13 @@ export function toMealPlan(
   week: { overview: string; days: { day: string; meals: { slot: string; options: MealIdea[] }[] }[] },
   calories: number,
   createdAt: string,
+  styles: string[] = DEFAULT_STYLES,
 ): MealPlan {
   return {
     overview: week.overview,
     calories,
     createdAt,
+    styles,
     days: week.days.map((d) => ({
       day: d.day,
       meals: d.meals
