@@ -60,7 +60,24 @@ type Draft = {
   steps: string;
 };
 
-const COMMON_EXERCISES = ["Bench press", "Squat", "Deadlift", "Overhead press", "Barbell row", "Lat pulldown", "Leg press"];
+const COMMON_EXERCISES = [
+  "Bench press",
+  "Squat",
+  "Deadlift",
+  "Overhead press",
+  "Barbell row",
+  "Lat pulldown",
+  "Leg press",
+  "Seated cable row",
+  "Assisted dips",
+  "Incline chest press",
+  "S bar curls",
+  "Dumbbell fly",
+  "Incline dumbbell curl",
+  "Dumbbell bench press",
+  "Cable curl",
+  "Seated tricep extension",
+];
 const TYPES: { label: string; value: WorkoutType }[] = [
   { label: "Hike", value: "hike" },
   { label: "Weights", value: "weights" },
@@ -180,7 +197,14 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
   };
   const used = new Set(d.exercises.map((e) => e.name.trim().toLowerCase()));
   // "Curls" is always offered first; the dumbbell or curl bar choice appears once it is picked.
-  const suggestions = ["Curls", ...new Set([...exerciseNames(mine).filter((x) => !curlKind(x)), ...COMMON_EXERCISES])].filter((x) => !used.has(x.toLowerCase())).slice(0, 6);
+  // Every choice is shown; a name already logged wins over the same one in the built-in list.
+  const offered = new Set<string>();
+  const suggestions = ["Curls", ...exerciseNames(mine).filter((x) => !curlKind(x)), ...COMMON_EXERCISES].filter((x) => {
+    const key = x.trim().toLowerCase();
+    if (used.has(key) || offered.has(key)) return false;
+    offered.add(key);
+    return true;
+  });
 
   const save = () => {
     const result = build(d, units, existing);
