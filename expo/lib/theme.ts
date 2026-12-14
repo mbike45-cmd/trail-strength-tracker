@@ -108,3 +108,6 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+/** Dimming behind a pop-up; the same in light and dark. */
+export const backdrop = "rgba(0,0,0,0.4)";

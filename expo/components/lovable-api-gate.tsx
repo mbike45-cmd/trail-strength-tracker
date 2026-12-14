@@ -1,7 +1,6 @@
 // lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 import { useEffect, useState, type ReactNode } from "react";
-import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppState, StyleSheet, Text, View } from "react-native";
 
 import {
   checkApiVersion,
@@ -11,6 +10,7 @@ import {
   onUpdateRequiredChange,
 } from "../lib/lovable-api";
 import { useThemeColors } from "../lib/theme";
+import { UpdateButton, UpdatePrompt } from "./update-prompt";
 
 export function LovableApiGate({ children }: { children: ReactNode }) {
   const [updateRequired, setUpdateRequired] = useState(isUpdateRequired);
@@ -18,7 +18,6 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
   // Dismissed for this app session only; the notice returns at the next launch.
   const [dismissed, setDismissed] = useState(false);
   const c = useThemeColors();
-  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     const unsubscribeRequired = onUpdateRequiredChange(setUpdateRequired);
@@ -39,26 +38,9 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
   if (!updateRequired) {
     return (
       <View style={styles.app}>
-        {updateAvailable && !dismissed ? (
-          <View
-            accessibilityLiveRegion="polite"
-            style={[styles.notice, { backgroundColor: c.secondary, paddingTop: insets.top + 12 }]}
-          >
-            <Text style={[styles.noticeText, { color: c.foreground }]}>
-              A newer version of this app is available in the app store.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Dismiss update notice"
-              hitSlop={8}
-              onPress={() => setDismissed(true)}
-              style={styles.noticeButton}
-            >
-              <Text style={[styles.noticeButtonText, { color: c.primary }]}>Dismiss</Text>
-            </Pressable>
-          </View>
-        ) : null}
         {children}
+        {/* Cairn's own pop-up replaces the stock banner; repeat this edit if the gate file is replaced. */}
+        <UpdatePrompt visible={updateAvailable && !dismissed} onDismiss={() => setDismissed(true)} />
       </View>
     );
   }
@@ -71,6 +53,9 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
       <Text style={[styles.body, { color: c.mutedForeground }]}>
         This version of the app is no longer supported. Install the latest version from the app store to continue.
       </Text>
+      <View style={styles.requiredAction}>
+        <UpdateButton />
+      </View>
     </View>
   );
 }
@@ -78,6 +63,7 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
 // Plain StyleSheet: the installed file must render the same in an app without NativeWind.
 const styles = StyleSheet.create({
   app: { flex: 1 },
+  requiredAction: { alignSelf: "stretch", marginTop: 24 },
   screen: {
     flex: 1,
     alignItems: "center",
