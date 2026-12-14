@@ -69,11 +69,11 @@ export const activityColors = {
 // One color per area of the app, so an action shows where it belongs: `fill` and `ink` are a solid button and
 // its label (the same in light and dark); `soft` and `text` are a tinted surface and the accent text on it.
 export const tones = {
-  workout: { fill: "#237a43", ink: "#ffffff", light: { soft: "#dff1e5", text: "#1b6436" }, dark: { soft: "#1b3324", text: "#7fd69c" } },
-  progress: { fill: "#2269b3", ink: "#ffffff", light: { soft: "#dfecfa", text: "#1b5796" }, dark: { soft: "#1a2c40", text: "#8fc0f5" } },
-  meal: { fill: "#c23d63", ink: "#ffffff", light: { soft: "#fbe3ea", text: "#a52b50" }, dark: { soft: "#3d1c27", text: "#f59ab4" } },
-  ideas: { fill: "#f0b429", ink: "#3b2a00", light: { soft: "#fcefcc", text: "#7a5200" }, dark: { soft: "#3a2e10", text: "#f5cd6b" } },
-  plan: { fill: "#7646b8", ink: "#ffffff", light: { soft: "#ece3f8", text: "#643aa0" }, dark: { soft: "#2c2140", text: "#c3a4f0" } },
+  workout: { fill: "#237a43", ink: "#ffffff", light: { soft: "#c5e6d0", text: "#1b6436" }, dark: { soft: "#1b3324", text: "#7fd69c" } },
+  progress: { fill: "#2269b3", ink: "#ffffff", light: { soft: "#c6dcf5", text: "#1b5796" }, dark: { soft: "#1a2c40", text: "#8fc0f5" } },
+  meal: { fill: "#c23d63", ink: "#ffffff", light: { soft: "#f7c9d6", text: "#a52b50" }, dark: { soft: "#3d1c27", text: "#f59ab4" } },
+  ideas: { fill: "#f0b429", ink: "#3b2a00", light: { soft: "#f9e09a", text: "#7a5200" }, dark: { soft: "#3a2e10", text: "#f5cd6b" } },
+  plan: { fill: "#7646b8", ink: "#ffffff", light: { soft: "#e0d1f5", text: "#643aa0" }, dark: { soft: "#2c2140", text: "#c3a4f0" } },
 } as const;
 
 export type Tone = keyof typeof tones;
