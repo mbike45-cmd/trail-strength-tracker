@@ -113,10 +113,10 @@ export default function MealsScreen() {
       />
       <View className="absolute bottom-0 left-0 right-0 bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable} className="flex-row gap-item">
-          <Button variant="tinted" className="min-h-[56px] flex-1 rounded-card" onPress={() => router.push("/scan")}>
+          <Button tone="meal" variant="tinted" className="min-h-[56px] flex-1 rounded-card" onPress={() => router.push("/scan")}>
             Scan barcode
           </Button>
-          <Button className="min-h-[56px] flex-1 rounded-card" onPress={() => router.push("/meal")}>
+          <Button tone="meal" className="min-h-[56px] flex-1 rounded-card" onPress={() => router.push("/meal")}>
             Log meal
           </Button>
         </View>

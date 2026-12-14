@@ -321,7 +321,7 @@ export default function MealPlanScreen() {
           {!problem && !loading && !session ? (
             <Text className="text-center text-[13px] text-muted-foreground">You'll sign in first. Logging meals never needs an account.</Text>
           ) : null}
-          <Button className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>
+          <Button tone="ideas" className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>
             {busy ? "Writing your meals…" : plan ? "Suggest a new week" : "Suggest my meals"}
           </Button>
         </View>

@@ -167,7 +167,7 @@ function FoodForm({ existing, barcode, logAfter }: { existing: SavedFood | undef
         </Group>
         <View className="gap-item">
           {problem ? <Text className="text-center text-[15px] text-destructive">{problem}</Text> : null}
-          <Button className="min-h-[56px] rounded-card" onPress={save}>
+          <Button tone="meal" className="min-h-[56px] rounded-card" onPress={save}>
             {existing ? "Save changes" : logAfter ? "Save and log it" : "Save food"}
           </Button>
           {existing ? (

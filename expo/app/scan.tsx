@@ -50,7 +50,7 @@ function Viewfinder({ camera, paused, onCode }: { camera: NonNullable<typeof Cam
           ? "Cairn uses the camera only to read the barcode on the pack. No photo is taken or kept."
           : "The camera is turned off for Cairn. Turn it on in Settings, or type the number under the barcode below."}
       </Text>
-      <Button className="mt-stack min-h-[48px] self-stretch rounded-card" onPress={() => (permission.canAskAgain ? request() : Linking.openSettings())}>
+      <Button tone="meal" className="mt-stack min-h-[48px] self-stretch rounded-card" onPress={() => (permission.canAskAgain ? request() : Linking.openSettings())}>
         {permission.canAskAgain ? "Continue" : "Open Settings"}
       </Button>
     </View>
@@ -117,7 +117,7 @@ export default function ScanScreen() {
                   ? `Open Food Facts has nothing for ${status.code} yet. Add it to your foods once and Cairn will know it the next time you scan.`
                   : "The food database didn't answer. Check your connection and try again."}
               </Text>
-              <Button
+              <Button tone="meal"
                 className="mt-stack min-h-[48px] self-stretch rounded-card"
                 onPress={() => (status.kind === "missing" ? router.replace({ pathname: "/food", params: { barcode: status.code, log: "1" } }) : find(status.code))}
               >
@@ -161,7 +161,7 @@ export default function ScanScreen() {
             onSubmitEditing={findTyped}
           />
         </Group>
-        <Button variant="tinted" className="min-h-[56px] rounded-card" disabled={status.kind === "looking"} onPress={findTyped}>
+        <Button tone="meal" variant="tinted" className="min-h-[56px] rounded-card" disabled={status.kind === "looking"} onPress={findTyped}>
           Look up
         </Button>
       </ScrollView>

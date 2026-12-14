@@ -150,7 +150,7 @@ export default function MealRecipeScreen() {
             <Text className={problem ? "text-[15px] text-destructive" : "text-[15px] text-muted-foreground"} style={{ lineHeight: 20 }}>
               {problem || "Sign in to get the ingredients and preparation steps for this meal."}
             </Text>
-            <Button variant="tinted" className="min-h-[48px] self-start rounded-card" onPress={signedIn ? write : () => router.push("/sign-in")}>
+            <Button tone="ideas" variant="tinted" className="min-h-[48px] self-start rounded-card" onPress={signedIn ? write : () => router.push("/sign-in")}>
               {signedIn ? "Try again" : "Sign in"}
             </Button>
           </View>
@@ -158,7 +158,7 @@ export default function MealRecipeScreen() {
       </ScrollView>
       <View className="bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable}>
-          <Button className="min-h-[56px] rounded-card" onPress={log}>{`Log this ${label.toLowerCase()} today`}</Button>
+          <Button tone="ideas" className="min-h-[56px] rounded-card" onPress={log}>{`Log this ${label.toLowerCase()} today`}</Button>
         </View>
       </View>
     </View>

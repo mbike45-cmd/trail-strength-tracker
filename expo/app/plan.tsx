@@ -203,7 +203,7 @@ export default function PlanScreen() {
           {!problem && !loading && !session ? (
             <Text className="text-center text-[13px] text-muted-foreground">You'll sign in first. Logging workouts never needs an account.</Text>
           ) : null}
-          <Button className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>
+          <Button tone="plan" className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>
             {busy ? "Writing your week…" : plan ? "Suggest a new week" : "Suggest my week"}
           </Button>
         </View>

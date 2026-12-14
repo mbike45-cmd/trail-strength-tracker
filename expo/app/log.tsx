@@ -364,7 +364,7 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
                 )}
               </View>
             ))}
-            <Button variant="tinted" onPress={() => set({ exercises: [...d.exercises, emptyExercise()] })}>
+            <Button tone="workout" variant="tinted" onPress={() => set({ exercises: [...d.exercises, emptyExercise()] })}>
               Add exercise
             </Button>
           </>
@@ -416,7 +416,7 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
       <View className="bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable} className="gap-stack">
           {problem ? <Text className="text-center text-[15px] text-destructive">{problem}</Text> : null}
-          <Button className="min-h-[56px] rounded-card" onPress={save}>
+          <Button tone="workout" className="min-h-[56px] rounded-card" onPress={save}>
             {existing ? "Save changes" : `Save ${TYPE_LABEL[d.type].toLowerCase()}`}
           </Button>
         </View>

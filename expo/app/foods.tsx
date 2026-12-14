@@ -98,7 +98,7 @@ export default function FoodsScreen() {
       />
       <View className="absolute bottom-0 left-0 right-0 bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable}>
-          <Button className="min-h-[56px] rounded-card" onPress={() => router.push("/food")}>
+          <Button tone="meal" className="min-h-[56px] rounded-card" onPress={() => router.push("/food")}>
             Add a food
           </Button>
         </View>

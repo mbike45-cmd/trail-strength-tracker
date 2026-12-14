@@ -159,7 +159,7 @@ export default function PlanDayScreen() {
       </ScrollView>
       <View className="bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable}>
-          <Button className="min-h-[56px] rounded-card" onPress={save}>
+          <Button tone="plan" className="min-h-[56px] rounded-card" onPress={save}>
             Save day
           </Button>
         </View>

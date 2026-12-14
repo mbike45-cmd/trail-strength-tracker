@@ -15,7 +15,7 @@ import { dayTotals } from "@/lib/meals";
 import { clearExamples, restoreExamples, setUnits, useStore } from "@/lib/store";
 import { styleSummary } from "@/lib/meal-plan";
 import { symbolProps } from "@/lib/symbols";
-import { scenery, space, useThemeColors } from "@/lib/theme";
+import { scenery, space, type Tone, useThemeColors, useTone } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
   dayLabel,
@@ -98,6 +98,38 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
   );
 }
 
+type HomeRowProps = {
+  href: "/progress" | "/meals" | "/meal-plan" | "/plan";
+  tone: Tone;
+  icon: "chart.bar" | "fork.knife" | "sparkles" | "calendar";
+  title: string;
+  detail: string;
+};
+
+/** A way into one area of the app, on that area's own color. */
+function HomeRow({ href, tone, icon, title, detail }: HomeRowProps) {
+  const t = useTone(tone);
+  const colors = useThemeColors();
+  return (
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="button" className="rounded-card active:opacity-80" style={{ backgroundColor: t.soft }}>
+        <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
+          <View className="h-[40px] w-[40px] items-center justify-center rounded-full" style={{ backgroundColor: t.fill }}>
+            <SymbolView {...symbolProps(icon)} size={22} tintColor={t.ink} />
+          </View>
+          <View className="flex-1">
+            <Text className="text-[17px] font-semibold">{title}</Text>
+            <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
+              {detail}
+            </Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
+        </View>
+      </Pressable>
+    </Link>
+  );
+}
+
 export default function Home() {
   const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan } = useStore();
   const colors = useThemeColors();
@@ -157,60 +189,42 @@ export default function Home() {
         ListHeaderComponent={
           <View className="gap-item">
             <WeekBlock week={week} units={units} today={(now.getDay() + 6) % 7} />
-            <Link href="/progress" asChild>
-              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
-                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
-                  <View className="flex-1">
-                    <Text className="text-[17px] font-semibold">Progress</Text>
-                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {`${week.daysActive} of ${daysPerWeek} goal days this week · 8-week trend`}
-                    </Text>
-                  </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
-                </View>
-              </Pressable>
-            </Link>
-            <Link href="/meals" asChild>
-              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
-                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
-                  <View className="flex-1">
-                    <Text className="text-[17px] font-semibold">Meals</Text>
-                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {eaten.count
-                        ? `${formatNumber(eaten.calories, 0)} cal today · ${eaten.count} ${eaten.count === 1 ? "meal" : "meals"}`
-                        : "Log what you eat, or scan a barcode"}
-                    </Text>
-                  </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
-                </View>
-              </Pressable>
-            </Link>
-            <Link href="/meal-plan" asChild>
-              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
-                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
-                  <View className="flex-1">
-                    <Text className="text-[17px] font-semibold">{mealPlan ? "Your meal week" : "Meal ideas for the week"}</Text>
-                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {mealPlan ? `${styleSummary(mealPlan.styles)} · about ${formatNumber(mealPlan.calories, 0)} cal a day` : "Low-calorie meals from foods you like"}
-                    </Text>
-                  </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
-                </View>
-              </Pressable>
-            </Link>
-            <Link href="/plan" asChild>
-              <Pressable accessibilityRole="button" className="rounded-card bg-card active:bg-secondary">
-                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
-                  <View className="flex-1">
-                    <Text className="text-[17px] font-semibold">{plan ? "Your training week" : "Plan my week"}</Text>
-                    <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {plan ? goal : "A suggested week from your goal and recent workouts"}
-                    </Text>
-                  </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
-                </View>
-              </Pressable>
-            </Link>
+            <HomeRow
+              href="/progress"
+              tone="progress"
+              icon="chart.bar"
+              title="Progress"
+              detail={`${week.daysActive} of ${daysPerWeek} goal days this week · 8-week trend`}
+            />
+            <HomeRow
+              href="/meals"
+              tone="meal"
+              icon="fork.knife"
+              title="Meals"
+              detail={
+                eaten.count
+                  ? `${formatNumber(eaten.calories, 0)} cal today · ${eaten.count} ${eaten.count === 1 ? "meal" : "meals"}`
+                  : "Log what you eat, or scan a barcode"
+              }
+            />
+            <HomeRow
+              href="/meal-plan"
+              tone="ideas"
+              icon="sparkles"
+              title={mealPlan ? "Your meal week" : "Meal ideas for the week"}
+              detail={
+                mealPlan
+                  ? `${styleSummary(mealPlan.styles)} · about ${formatNumber(mealPlan.calories, 0)} cal a day`
+                  : "Low-calorie meals from foods you like"
+              }
+            />
+            <HomeRow
+              href="/plan"
+              tone="plan"
+              icon="calendar"
+              title={plan ? "Your training week" : "Plan my week"}
+              detail={plan ? goal : "A suggested week from your goal and recent workouts"}
+            />
           </View>
         }
         ListEmptyComponent={
@@ -265,7 +279,7 @@ export default function Home() {
         style={{ paddingBottom: insets.bottom + space.item }}
       >
         <View style={readable}>
-          <Button className="min-h-[56px] rounded-card" onPress={() => router.push("/log")}>
+          <Button tone="workout" className="min-h-[56px] rounded-card" onPress={() => router.push("/log")}>
             Log workout
           </Button>
         </View>

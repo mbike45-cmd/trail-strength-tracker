@@ -60,7 +60,7 @@ export default function ImportScreen() {
             </Text>
           )}
           {message ? <Text className="text-center text-[15px] text-foreground">{message}</Text> : null}
-          <Button className="min-h-[56px] rounded-card" disabled={!healthAvailable || busy} style={{ opacity: !healthAvailable || busy ? 0.5 : 1 }} onPress={run}>
+          <Button tone="workout" className="min-h-[56px] rounded-card" disabled={!healthAvailable || busy} style={{ opacity: !healthAvailable || busy ? 0.5 : 1 }} onPress={run}>
             {busy ? "Reading your workouts…" : "Import workouts"}
           </Button>
         </View>
