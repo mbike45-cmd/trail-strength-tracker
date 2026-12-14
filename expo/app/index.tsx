@@ -5,11 +5,12 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useHeader, WorkoutIcon } from "@/components/form";
+import { useHeader } from "@/components/form";
 import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { WorkoutRow } from "@/components/workout-row";
 import { readable } from "@/lib/layout";
 import { dayTotals } from "@/lib/meals";
 import { clearExamples, restoreExamples, setUnits, useStore } from "@/lib/store";
@@ -18,15 +19,14 @@ import { symbolProps } from "@/lib/symbols";
 import { scenery, space, type Tone, useThemeColors, useTone } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
-  dayLabel,
   formatDuration,
   formatNumber,
   fromLb,
   fromMiles,
+  RECENT_DAYS,
+  splitRecent,
   unitNames,
   weekSummary,
-  workoutSummary,
-  workoutTitle,
   type Units,
   type WeekSummary,
   type Workout,
@@ -34,6 +34,8 @@ import {
 
 type Row =
   | { kind: "heading"; key: string; title: string; examples?: boolean }
+  | { kind: "note"; key: string; text: string }
+  | { kind: "archive"; key: string; count: number }
   | { kind: "workout"; key: string; w: Workout; first: boolean; last: boolean };
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -133,6 +135,7 @@ function HomeRow({ href, tone, icon, title, detail }: HomeRowProps) {
 export default function Home() {
   const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan } = useStore();
   const colors = useThemeColors();
+  const tone = useTone("workout");
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -141,16 +144,22 @@ export default function Home() {
   const week = weekSummary(workouts, now);
   const eaten = dayTotals(meals, now);
 
-  const byDate = (a: Workout, b: Workout) => b.date.localeCompare(a.date);
-  const mine = workouts.filter((w) => !w.sample).sort(byDate);
-  const samples = workouts.filter((w) => w.sample).sort(byDate);
+  const { recent, archived } = splitRecent(workouts, now);
+  const samples = workouts.filter((w) => w.sample).sort((a, b) => b.date.localeCompare(a.date));
   const rows: Row[] = [];
   const add = (title: string, list: Workout[], examples?: boolean) => {
     if (!list.length) return;
     rows.push({ kind: "heading", key: title, title, examples });
     list.forEach((w, i) => rows.push({ kind: "workout", key: w.id, w, first: i === 0, last: i === list.length - 1 }));
   };
-  add("Recent", mine);
+  add("Recent", recent);
+  if (archived.length) {
+    if (!recent.length) {
+      rows.push({ kind: "heading", key: "Recent", title: "Recent" });
+      rows.push({ kind: "note", key: "nothing-recent", text: `Nothing logged in the last ${RECENT_DAYS} days.` });
+    }
+    rows.push({ kind: "archive", key: "archive", count: archived.length });
+  }
   add("Examples", samples, true);
 
   const removeExamples = () => {
@@ -248,29 +257,25 @@ export default function Home() {
                 </Pressable>
               ) : null}
             </View>
-          ) : (
-            <Link href={{ pathname: "/workout/[id]", params: { id: item.w.id } }} asChild>
-              <Pressable
-                accessibilityRole="button"
-                className={cn(
-                  "bg-card active:bg-secondary",
-                  item.first && "rounded-t-card",
-                  item.last && "rounded-b-card",
-                )}
-              >
-                <View className="min-h-[68px] flex-row items-center gap-item px-inset py-item">
-                  <WorkoutIcon type={item.w.type} />
+          ) : item.kind === "note" ? (
+            <Text className="ml-inset text-[15px] text-muted-foreground">{item.text}</Text>
+          ) : item.kind === "archive" ? (
+            <Link href="/archive" asChild>
+              <Pressable accessibilityRole="button" className="mt-item rounded-card bg-card active:bg-secondary">
+                <View className="min-h-[56px] flex-row items-center gap-item px-inset py-item">
+                  <SymbolView {...symbolProps("archivebox")} size={22} tintColor={tone.text} />
                   <View className="flex-1">
-                    <Text className="text-[17px] font-semibold">{workoutTitle(item.w)}</Text>
+                    <Text className="text-[17px] font-semibold">Archive</Text>
                     <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {workoutSummary(item.w, units)}
+                      {`${item.count} earlier ${item.count === 1 ? "workout" : "workouts"}`}
                     </Text>
                   </View>
-                  <Text className="text-[13px] text-muted-foreground">{dayLabel(new Date(item.w.date), now)}</Text>
+                  <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
                 </View>
-                {item.last ? null : <View className="ml-[68px] h-hairline bg-border" />}
               </Pressable>
             </Link>
+          ) : (
+            <WorkoutRow workout={item.w} units={units} now={now} first={item.first} last={item.last} />
           )
         }
       />

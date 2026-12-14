@@ -148,3 +148,28 @@ test("curls are either dumbbell or curl bar, each under its own name", () => {
   expect(lastSetsFor(list, CURL_NAME.dumbbell)).toEqual([{ reps: 10, lb: 25 }]);
   expect(lastSetsFor(list, CURL_NAME.bar)).toBeUndefined();
 });
+
+import { byMonth, splitRecent } from "./workouts";
+
+describe("recent and archive", () => {
+  // Thursday 10 Dec 2026, midday: the last week runs from Friday 4 Dec to today.
+  const now = new Date(2026, 11, 10, 12);
+  const on = (id: string, month: number, day: number, hour = 9, extra: Partial<Workout> = {}): Workout =>
+    ({ id, minutes: 30, notes: "", type: "treadmill", date: new Date(2026, month, day, hour).toISOString(), miles: 2, inclinePct: 0, calories: 0, ...extra }) as Workout;
+  const list = [
+    on("old", 9, 20), on("today", 11, 10), on("edge-in", 11, 4, 0), on("edge-out", 11, 3, 23), on("nov", 10, 28),
+    on("example", 11, 9, 9, { sample: true }),
+  ];
+
+  test("Recent holds only the last seven days; everything older is archived, newest first, without examples", () => {
+    const { recent, archived } = splitRecent(list, now);
+    expect(recent.map((w) => w.id)).toEqual(["today", "edge-in"]);
+    expect(archived.map((w) => w.id)).toEqual(["edge-out", "nov", "old"]);
+  });
+
+  test("the archive is grouped by month", () => {
+    const months = byMonth(splitRecent(list, now).archived);
+    expect(months.map((m) => m.title)).toEqual(["December 2026", "November 2026", "October 2026"]);
+    expect(months.map((m) => m.workouts.length)).toEqual([1, 1, 1]);
+  });
+});

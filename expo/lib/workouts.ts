@@ -233,3 +233,34 @@ export function goalStreak(workouts: Workout[], now: Date, targetDays: number): 
   }
   return streak;
 }
+
+/** How many days back the home screen's Recent list reaches, today included. */
+export const RECENT_DAYS = 7;
+
+/**
+ * The person's own workouts, newest first: those from the last `days` days (today included) and the older ones,
+ * which are kept in the archive. Examples are left out.
+ */
+export function splitRecent(workouts: Workout[], now: Date, days = RECENT_DAYS): { recent: Workout[]; archived: Workout[] } {
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)).getTime();
+  const mine = workouts.filter((w) => !w.sample).sort((a, b) => b.date.localeCompare(a.date));
+  return {
+    recent: mine.filter((w) => new Date(w.date).getTime() >= cutoff),
+    archived: mine.filter((w) => new Date(w.date).getTime() < cutoff),
+  };
+}
+
+export type WorkoutMonth = { key: string; title: string; workouts: Workout[] };
+
+/** Workouts grouped by calendar month, keeping the order they come in. */
+export function byMonth(workouts: Workout[]): WorkoutMonth[] {
+  const out: WorkoutMonth[] = [];
+  for (const w of workouts) {
+    const d = new Date(w.date);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const last = out[out.length - 1];
+    if (last?.key === key) last.workouts.push(w);
+    else out.push({ key, title: d.toLocaleDateString("en-US", { month: "long", year: "numeric" }), workouts: [w] });
+  }
+  return out;
+}
