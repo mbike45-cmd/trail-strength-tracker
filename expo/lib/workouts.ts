@@ -234,8 +234,21 @@ export function goalStreak(workouts: Workout[], now: Date, targetDays: number): 
   return streak;
 }
 
-/** How many days back the home screen's Recent list reaches, today included. */
+/** How many days back the home screen's Recent list reaches, today included, until the person picks their own. */
 export const RECENT_DAYS = 5;
+export const MIN_RECENT_DAYS = 1;
+export const MAX_RECENT_DAYS = 30;
+
+/** The person's chosen Recent window as a whole number of days within the allowed range. */
+export function recentDaysOf(days: unknown): number {
+  if (typeof days !== "number" || !Number.isFinite(days)) return RECENT_DAYS;
+  return Math.min(MAX_RECENT_DAYS, Math.max(MIN_RECENT_DAYS, Math.round(days)));
+}
+
+/** "today" for one day, otherwise "the last 5 days". */
+export function recentWindowLabel(days: number): string {
+  return days === 1 ? "today" : `the last ${days} days`;
+}
 
 /**
  * The person's own workouts, newest first: those from the last `days` days (today included) and the older ones,

@@ -149,7 +149,7 @@ test("curls are either dumbbell or curl bar, each under its own name", () => {
   expect(lastSetsFor(list, CURL_NAME.bar)).toBeUndefined();
 });
 
-import { byMonth, splitRecent } from "./workouts";
+import { byMonth, recentDaysOf, splitRecent } from "./workouts";
 
 describe("recent and archive", () => {
   // Thursday 10 Dec 2026, midday: the last five days run from Sunday 6 Dec to today.
@@ -165,6 +165,19 @@ describe("recent and archive", () => {
     const { recent, archived } = splitRecent(list, now);
     expect(recent.map((w) => w.id)).toEqual(["today", "edge-in"]);
     expect(archived.map((w) => w.id)).toEqual(["edge-out", "nov", "old"]);
+  });
+
+  test("the person's own number of days decides what stays in Recent", () => {
+    expect(splitRecent(list, now, 1).recent.map((w) => w.id)).toEqual(["today"]);
+    expect(splitRecent(list, now, 6).recent.map((w) => w.id)).toEqual(["today", "edge-in", "edge-out"]);
+    expect(splitRecent(list, now, 30).archived.map((w) => w.id)).toEqual(["old"]);
+  });
+
+  test("the chosen days stay between 1 and 30, and fall back to 5 when nothing is saved", () => {
+    expect(recentDaysOf(undefined)).toBe(5);
+    expect(recentDaysOf(0)).toBe(1);
+    expect(recentDaysOf(14)).toBe(14);
+    expect(recentDaysOf(90)).toBe(30);
   });
 
   test("the archive is grouped by month", () => {

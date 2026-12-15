@@ -6,6 +6,7 @@ import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
 import { DEFAULT_STEP_GOAL, mergeSteps, type StepDays } from "./steps";
 import type { Units, Workout, WorkoutType } from "./workouts";
+import { RECENT_DAYS, recentDaysOf } from "./workouts";
 
 const KEY = "cairn.v1";
 
@@ -27,9 +28,11 @@ export type State = {
   /** Daily step totals last read from the phone's health data, kept so they show before the next read. */
   steps: StepDays;
   stepGoal: number;
+  /** How many days of workouts the home screen keeps under Recent before they move to the archive. */
+  recentDays: number;
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -187,4 +190,8 @@ export function saveSteps(fresh: StepDays, now: Date) {
 
 export function setStepGoal(stepGoal: number) {
   set({ stepGoal });
+}
+
+export function setRecentDays(days: number) {
+  set({ recentDays: recentDaysOf(days) });
 }

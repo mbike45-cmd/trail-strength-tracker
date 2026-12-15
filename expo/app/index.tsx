@@ -25,7 +25,8 @@ import {
   formatNumber,
   fromLb,
   fromMiles,
-  RECENT_DAYS,
+  recentDaysOf,
+  recentWindowLabel,
   splitRecent,
   unitNames,
   weekSummary,
@@ -37,7 +38,7 @@ import {
 type Row =
   | { kind: "heading"; key: string; title: string; examples?: boolean }
   | { kind: "note"; key: string; text: string }
-  | { kind: "archive"; key: string; count: number }
+  | { kind: "archive"; key: string; count: number; days: number }
   | { kind: "workout"; key: string; w: Workout; first: boolean; last: boolean };
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -135,7 +136,7 @@ function HomeRow({ href, tone, icon, title, detail }: HomeRowProps) {
 }
 
 export default function Home() {
-  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal } = useStore();
+  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal, recentDays } = useStore();
   const stepsStatus = useSteps().status;
   const colors = useThemeColors();
   const tone = useTone("workout");
@@ -148,7 +149,8 @@ export default function Home() {
   const eaten = dayTotals(meals, now);
   const walked = stepsToday(steps, now);
 
-  const { recent, archived } = splitRecent(workouts, now);
+  const keptDays = recentDaysOf(recentDays);
+  const { recent, archived } = splitRecent(workouts, now, keptDays);
   const samples = workouts.filter((w) => w.sample).sort((a, b) => b.date.localeCompare(a.date));
   const rows: Row[] = [];
   const add = (title: string, list: Workout[], examples?: boolean) => {
@@ -157,12 +159,17 @@ export default function Home() {
     list.forEach((w, i) => rows.push({ kind: "workout", key: w.id, w, first: i === 0, last: i === list.length - 1 }));
   };
   add("Recent", recent);
-  if (archived.length) {
+  // The archive row stays whenever the person has workouts, so the days setting behind it is always reachable.
+  if (recent.length || archived.length) {
     if (!recent.length) {
       rows.push({ kind: "heading", key: "Recent", title: "Recent" });
-      rows.push({ kind: "note", key: "nothing-recent", text: `Nothing logged in the last ${RECENT_DAYS} days.` });
+      rows.push({
+        kind: "note",
+        key: "nothing-recent",
+        text: keptDays === 1 ? "Nothing logged today." : `Nothing logged in ${recentWindowLabel(keptDays)}.`,
+      });
     }
-    rows.push({ kind: "archive", key: "archive", count: archived.length });
+    rows.push({ kind: "archive", key: "archive", count: archived.length, days: keptDays });
   }
   add("Examples", samples, true);
 
@@ -282,7 +289,9 @@ export default function Home() {
                   <View className="flex-1">
                     <Text className="text-[17px] font-semibold">Archive</Text>
                     <Text className="text-[15px] text-muted-foreground" numberOfLines={1}>
-                      {`${item.count} earlier ${item.count === 1 ? "workout" : "workouts"}`}
+                      {item.count
+                        ? `${item.count} earlier ${item.count === 1 ? "workout" : "workouts"} · Recent keeps ${item.days} ${item.days === 1 ? "day" : "days"}`
+                        : `Recent keeps ${item.days} ${item.days === 1 ? "day" : "days"} · Tap to change`}
                     </Text>
                   </View>
                   <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={colors.mutedForeground} />
