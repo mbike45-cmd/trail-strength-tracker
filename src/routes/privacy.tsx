@@ -59,6 +59,12 @@ function Privacy() {
           workouts to your log on your phone.
         </p>
         <p>
+          If you turn on Steps, Cairn also asks for permission to read your step count. It reads the
+          daily totals for the last seven days while the app is open, to show today's steps and
+          your progress toward your step goal. Up to 30 days of daily totals are kept on your phone.
+          Step totals are not included in what is sent for a training week.
+        </p>
+        <p>
           Health Connect data is never uploaded, never shared with anyone, and never used for
           advertising. Cairn does not write to Health Connect. You can withdraw the permission at
           any time in Health Connect's settings.

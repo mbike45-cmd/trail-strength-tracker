@@ -11,10 +11,12 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { WorkoutRow } from "@/components/workout-row";
+import { useSteps } from "@/lib/healthSteps";
 import { readable } from "@/lib/layout";
 import { dayTotals } from "@/lib/meals";
 import { clearExamples, restoreExamples, setUnits, useStore } from "@/lib/store";
 import { styleSummary } from "@/lib/meal-plan";
+import { formatSteps, stepsToday } from "@/lib/steps";
 import { symbolProps } from "@/lib/symbols";
 import { scenery, space, type Tone, useThemeColors, useTone } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -101,9 +103,9 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 type HomeRowProps = {
-  href: "/progress" | "/meals" | "/meal-plan" | "/plan";
+  href: "/progress" | "/steps" | "/meals" | "/meal-plan" | "/plan";
   tone: Tone;
-  icon: "chart.bar" | "fork.knife" | "sparkles" | "calendar";
+  icon: "chart.bar" | "figure.walk" | "fork.knife" | "sparkles" | "calendar";
   title: string;
   detail: string;
 };
@@ -133,7 +135,8 @@ function HomeRow({ href, tone, icon, title, detail }: HomeRowProps) {
 }
 
 export default function Home() {
-  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan } = useStore();
+  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal } = useStore();
+  const stepsStatus = useSteps().status;
   const colors = useThemeColors();
   const tone = useTone("workout");
   const router = useRouter();
@@ -143,6 +146,7 @@ export default function Home() {
   const now = new Date();
   const week = weekSummary(workouts, now);
   const eaten = dayTotals(meals, now);
+  const walked = stepsToday(steps, now);
 
   const { recent, archived } = splitRecent(workouts, now);
   const samples = workouts.filter((w) => w.sample).sort((a, b) => b.date.localeCompare(a.date));
@@ -204,6 +208,17 @@ export default function Home() {
               icon="chart.bar"
               title="Progress"
               detail={`${week.daysActive} of ${daysPerWeek} goal days this week · 8-week trend`}
+            />
+            <HomeRow
+              href="/steps"
+              tone="progress"
+              icon="figure.walk"
+              title="Steps"
+              detail={
+                stepsStatus === "on" || walked
+                  ? `${formatSteps(walked)} of ${formatSteps(stepGoal)} today`
+                  : "See the steps your phone counts"
+              }
             />
             <HomeRow
               href="/meals"

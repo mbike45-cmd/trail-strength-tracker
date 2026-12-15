@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_PREFS, type MealPlan, type MealPrefs } from "./meal-plan";
 import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
+import { DEFAULT_STEP_GOAL, mergeSteps, type StepDays } from "./steps";
 import type { Units, Workout, WorkoutType } from "./workouts";
 
 const KEY = "cairn.v1";
@@ -23,9 +24,12 @@ export type State = {
   /** The last suggested week of meals, with the options the person picked. */
   mealPlan: MealPlan | null;
   mealPrefs: MealPrefs;
+  /** Daily step totals last read from the phone's health data, kept so they show before the next read. */
+  steps: StepDays;
+  stepGoal: number;
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -173,4 +177,14 @@ export function setMealPlan(mealPlan: MealPlan | null) {
 
 export function setMealPrefs(mealPrefs: MealPrefs) {
   set({ mealPrefs });
+}
+
+/** Keeps the daily step totals just read; a day's new total replaces its old one. */
+export function saveSteps(fresh: StepDays, now: Date) {
+  const steps = mergeSteps(state.steps, fresh, now);
+  if (JSON.stringify(steps) !== JSON.stringify(state.steps)) set({ steps });
+}
+
+export function setStepGoal(stepGoal: number) {
+  set({ stepGoal });
 }
