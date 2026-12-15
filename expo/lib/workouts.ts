@@ -235,7 +235,7 @@ export function goalStreak(workouts: Workout[], now: Date, targetDays: number): 
 }
 
 /** How many days back the home screen's Recent list reaches, today included. */
-export const RECENT_DAYS = 7;
+export const RECENT_DAYS = 5;
 
 /**
  * The person's own workouts, newest first: those from the last `days` days (today included) and the older ones,
