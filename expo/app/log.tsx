@@ -9,6 +9,7 @@ import { DateField, SegmentedControl } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { COMMON_EXERCISES, exerciseGuide } from "@/lib/exercises";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { newId, saveWorkout, useStore } from "@/lib/store";
@@ -60,24 +61,6 @@ type Draft = {
   steps: string;
 };
 
-const COMMON_EXERCISES = [
-  "Bench press",
-  "Squat",
-  "Deadlift",
-  "Overhead press",
-  "Barbell row",
-  "Lat pulldown",
-  "Leg press",
-  "Seated cable row",
-  "Assisted dips",
-  "Incline chest press",
-  "S bar curls",
-  "Dumbbell fly",
-  "Incline dumbbell curl",
-  "Dumbbell bench press",
-  "Cable curl",
-  "Seated tricep extension",
-];
 const TYPES: { label: string; value: WorkoutType }[] = [
   { label: "Hike", value: "hike" },
   { label: "Weights", value: "weights" },
@@ -300,6 +283,18 @@ function LogForm({ existing }: { existing: Workout | undefined }) {
                     <View className="min-h-[52px] justify-center px-inset py-2">
                       <SegmentedControl options={CURL_KINDS} value={curlKind(e.name)!} onChange={(kind) => pick(e, CURL_NAME[kind])} />
                     </View>
+                  ) : null}
+                  {exerciseGuide(e.name) ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`See an example of ${e.name.trim()}`}
+                      onPress={() => router.push({ pathname: "/exercise", params: { name: e.name.trim() } })}
+                      className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary"
+                    >
+                      <SymbolView {...symbolProps("info.circle")} size={20} tintColor={c.primary} />
+                      <Text className="flex-1 text-[17px] text-primary">See an example</Text>
+                      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+                    </Pressable>
                   ) : null}
                   {e.sets.map((s, j) => (
                     <View key={s.key} className="min-h-[52px] flex-row items-center gap-stack pl-inset">
