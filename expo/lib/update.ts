@@ -19,3 +19,8 @@ export function storeLinks(platform: string, androidPackage: string | undefined,
   if (platform !== "android") return { web, store: "Google Play" };
   return { app: `market://details?id=${encodeURIComponent(androidPackage)}`, web, store: "Google Play" };
 }
+
+/** The message "Share Cairn" hands to the share sheet: the invitation followed by the store page. */
+export function shareMessage(link: string): string {
+  return `I'm logging my workouts and meals with Cairn — try it here: ${link}`;
+}

@@ -11,10 +11,10 @@ import { storeLinks } from "@/lib/update";
 import appConfig from "../app.json";
 
 // The running config leaves the Android block out in Quick view, so app.json is the fallback.
-const links = () => storeLinks(Platform.OS, Constants.expoConfig?.android?.package ?? appConfig.expo.android.package);
+export const links = () => storeLinks(Platform.OS, Constants.expoConfig?.android?.package ?? appConfig.expo.android.package);
 
-/** Opens the app's store page, where the update installs. False when nothing could be opened. */
-async function openStore(): Promise<boolean> {
+/** Opens the app's store page, where the update installs and ratings are left. False when nothing could be opened. */
+export async function openStore(): Promise<boolean> {
   const l = links();
   if (!l) return false;
   for (const url of [l.app, l.web]) {

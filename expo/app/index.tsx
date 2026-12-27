@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link, Stack, useRouter } from "expo-router";
+import { Link, Stack, useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { useCallback } from "react";
+import { Alert, BackHandler, FlatList, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useHeader } from "@/components/form";
@@ -144,6 +145,21 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const header = useHeader();
+
+  // Android Back on the home screen asks before leaving; other screens keep going back as usual.
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== "android") return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        Alert.alert("Do you want to exit Cairn?", undefined, [
+          { text: "Stay", style: "cancel" },
+          { text: "Exit", onPress: () => BackHandler.exitApp() },
+        ]);
+        return true;
+      });
+      return () => sub.remove();
+    }, []),
+  );
   const now = new Date();
   const week = weekSummary(workouts, now);
   const eaten = dayTotals(meals, now);

@@ -1,16 +1,18 @@
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Group, Stat, useHeader } from "@/components/form";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { links, openStore } from "@/components/update-prompt";
 import { deleteAccount } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
+import { shareMessage } from "@/lib/update";
 
 const PRIVACY = [
   "Your workouts and meals are stored on this phone and are not uploaded.",
@@ -33,6 +35,21 @@ export default function AccountScreen() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+
+  const store = links();
+
+  const rate = async () => {
+    if (!(await openStore())) toast.show({ message: `Couldn't open ${store?.store ?? "the store"}. Open it yourself and search for Cairn.` });
+  };
+
+  const share = async () => {
+    if (!store) return;
+    try {
+      await Share.share({ message: shareMessage(store.web) });
+    } catch {
+      toast.show({ message: "Sharing isn't available here. It works in the app on your phone." });
+    }
+  };
 
   const remove = async () => {
     setBusy(true);
@@ -113,6 +130,16 @@ export default function AccountScreen() {
             </Button>
           </View>
         )}
+        {store ? (
+          <Group title="Cairn">
+            <Pressable accessibilityRole="button" onPress={() => void rate()} className="min-h-[52px] justify-center px-inset active:bg-secondary">
+              <Text className="text-[17px] text-primary">Rate Cairn</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => void share()} className="min-h-[52px] justify-center px-inset active:bg-secondary">
+              <Text className="text-[17px] text-primary">Share Cairn</Text>
+            </Pressable>
+          </Group>
+        ) : null}
         <Group title="Privacy">
           {PRIVACY.map((line) => (
             <Text key={line} className="px-inset py-item text-[15px]" style={{ lineHeight: 20 }}>
