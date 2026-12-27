@@ -65,6 +65,11 @@ function Privacy() {
           Step totals are not included in what is sent for a training week.
         </p>
         <p>
+          With your permission, Cairn reads your step count from Health Connect (including data
+          synced from Samsung Health) to show a daily step counter in the app. Step data is used
+          only for your own activity summary and is never sold or shared.
+        </p>
+        <p>
           Health Connect data is never uploaded, never shared with anyone, and never used for
           advertising. Cairn does not write to Health Connect. You can withdraw the permission at
           any time in Health Connect's settings.
