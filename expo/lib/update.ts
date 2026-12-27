@@ -24,3 +24,6 @@ export function storeLinks(platform: string, androidPackage: string | undefined,
 export function shareMessage(link: string): string {
   return `I'm logging my workouts and meals with Cairn — try it here: ${link}`;
 }
+
+/** The public privacy policy, the same page the Play listing links to. */
+export const PRIVACY_URL = "https://cairn-trail-and-reps.lovable.app/privacy";

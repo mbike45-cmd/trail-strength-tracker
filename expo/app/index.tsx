@@ -208,6 +208,7 @@ export default function Home() {
                 ? { label: "Use kilometres and kilograms", icon: "ruler", onPress: () => setUnits("metric") }
                 : { label: "Use miles and pounds", icon: "ruler", onPress: () => setUnits("imperial") },
               ...(samples.length ? [{ label: "Clear examples", icon: "trash" as const, onPress: removeExamples }] : []),
+              { label: "Settings", icon: "gearshape", onPress: () => router.push("/settings") },
             ],
           },
         ]}
