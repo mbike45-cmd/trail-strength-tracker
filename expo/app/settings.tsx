@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -23,6 +23,7 @@ export default function SettingsScreen() {
   const header = useHeader();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const router = useRouter();
   const store = links();
 
   const rate = async () => {
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
           {store ? <Row label="Rate the app" onPress={() => void rate()} /> : null}
           {store ? <Row label="Share" onPress={() => void share()} /> : null}
           <Row label="Privacy policy" onPress={() => void privacy()} />
+          <Row label="View walkthrough again" onPress={() => router.push("/walkthrough")} />
         </Group>
         <Group title="About">
           <Stat label="Cairn" value={`Version ${appVersion().replace(/\+(.+)$/, " ($1)")}`} />

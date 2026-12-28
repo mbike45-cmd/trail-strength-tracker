@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link, Stack, useFocusEffect, useRouter } from "expo-router";
+import { Link, Redirect, Stack, useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback } from "react";
 import { Alert, BackHandler, FlatList, Platform, Pressable, StyleSheet, View } from "react-native";
@@ -136,7 +136,14 @@ function HomeRow({ href, tone, icon, title, detail }: HomeRowProps) {
   );
 }
 
+/** The first open after install goes to the walkthrough; every later one opens straight on home. */
 export default function Home() {
+  const { loaded, walkthroughSeen } = useStore();
+  if (loaded && !walkthroughSeen) return <Redirect href="/walkthrough" />;
+  return <HomeScreen />;
+}
+
+function HomeScreen() {
   const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal, recentDays } = useStore();
   const stepsStatus = useSteps().status;
   const colors = useThemeColors();

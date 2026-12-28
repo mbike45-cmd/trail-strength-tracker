@@ -6,6 +6,7 @@ import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
 import { DEFAULT_STEP_GOAL, mergeSteps, type StepDays } from "./steps";
 import type { Units, Workout, WorkoutType } from "./workouts";
+import { walkthroughSeenOnLoad } from "./walkthrough";
 import { RECENT_DAYS, recentDaysOf } from "./workouts";
 
 const KEY = "cairn.v1";
@@ -30,9 +31,11 @@ export type State = {
   stepGoal: number;
   /** How many days of workouts the home screen keeps under Recent before they move to the archive. */
   recentDays: number;
+  /** Whether the first-time walkthrough has been shown on this phone. */
+  walkthroughSeen: boolean;
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS, walkthroughSeen: false };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -78,7 +81,10 @@ function exampleMeals(): Meal[] {
 
 AsyncStorage.getItem(KEY)
   .then((raw) => {
-    if (raw) set({ ...(JSON.parse(raw) as Partial<State>), loaded: true }, false);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<State>;
+      set({ ...saved, walkthroughSeen: walkthroughSeenOnLoad(saved), loaded: true }, false);
+    }
     else set({ workouts: examples(), meals: exampleMeals(), loaded: true });
   })
   .catch(() => set({ workouts: examples(), meals: exampleMeals(), loaded: true }, false));
@@ -194,4 +200,8 @@ export function setStepGoal(stepGoal: number) {
 
 export function setRecentDays(days: number) {
   set({ recentDays: recentDaysOf(days) });
+}
+
+export function markWalkthroughSeen() {
+  if (!state.walkthroughSeen) set({ walkthroughSeen: true });
 }
