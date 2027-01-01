@@ -104,7 +104,7 @@ const FORMAT = {
 const FAILED = "The meals could not be suggested right now.";
 
 /** Asks the model for JSON in the given format and returns it parsed; every failure becomes a MealWeekError. */
-async function ask(tag: string, instructions: string, input: string, format: object, failed: string): Promise<unknown> {
+export async function ask(tag: string, instructions: string, input: string, format: object, failed: string): Promise<unknown> {
   let text = "";
   try {
     const stream = await streamResponse({

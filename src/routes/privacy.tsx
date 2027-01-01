@@ -131,6 +131,12 @@ function Privacy() {
             <strong>Recipes:</strong> the name, portion, calories and protein of the one suggested
             meal you opened, and your leave-out line.
           </li>
+          <li>
+            <strong>Ask for a recipe:</strong> what you asked for, the dietary needs you ticked,
+            your notes and the number of servings, along with the recipe as it is built (its name,
+            ingredients and steps) and any change you ask for. The meals you logged and My foods
+            are not sent.
+          </li>
         </ul>
         <p>
           Cairn's servers pass these on and return the answer; they do not store them. The results

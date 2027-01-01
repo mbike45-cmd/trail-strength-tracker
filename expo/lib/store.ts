@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_PREFS, type MealPlan, type MealPrefs } from "./meal-plan";
 import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
+import { DEFAULT_ASK, type RecipeAsk, type RecipeDraft, type SavedRecipe } from "./recipes";
 import { DEFAULT_STEP_GOAL, mergeSteps, type StepDays } from "./steps";
 import type { Units, Workout, WorkoutType } from "./workouts";
 import { walkthroughSeenOnLoad } from "./walkthrough";
@@ -33,9 +34,15 @@ export type State = {
   recentDays: number;
   /** Whether the first-time walkthrough has been shown on this phone. */
   walkthroughSeen: boolean;
+  /** What the person last asked the recipe builder for, so the form starts from it. */
+  recipeAsk: RecipeAsk;
+  /** The recipe being built, kept so it is waiting where they left it. */
+  recipeDraft: RecipeDraft | null;
+  /** Recipes the person finished building. */
+  recipes: SavedRecipe[];
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS, walkthroughSeen: false };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS, walkthroughSeen: false, recipeAsk: DEFAULT_ASK, recipeDraft: null, recipes: [] };
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>, persist = true) {
@@ -204,4 +211,22 @@ export function setRecentDays(days: number) {
 
 export function markWalkthroughSeen() {
   if (!state.walkthroughSeen) set({ walkthroughSeen: true });
+}
+
+export function setRecipeAsk(recipeAsk: RecipeAsk) {
+  set({ recipeAsk });
+}
+
+export function setRecipeDraft(recipeDraft: RecipeDraft | null) {
+  set({ recipeDraft });
+}
+
+export function saveRecipe(recipe: SavedRecipe) {
+  set({ recipes: [recipe, ...state.recipes.filter((r) => r.id !== recipe.id)] });
+}
+
+export function deleteRecipe(id: string): SavedRecipe | undefined {
+  const found = state.recipes.find((r) => r.id === id);
+  set({ recipes: state.recipes.filter((r) => r.id !== id) });
+  return found;
 }

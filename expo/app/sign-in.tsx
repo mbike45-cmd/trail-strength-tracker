@@ -68,7 +68,7 @@ export default function SignInScreen() {
         contentContainerStyle={{ ...readable, padding: space.inset, paddingBottom: insets.bottom + space.group, gap: space.item }}
       >
         <Text className="px-inset text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
-          An account is only needed for the AI training week. Logging workouts works without one.
+          An account is only needed for the AI training week, meal ideas and recipes. Logging works without one.
         </Text>
         <Group>
           <Field

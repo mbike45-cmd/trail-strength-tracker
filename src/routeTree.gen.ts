@@ -16,6 +16,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicMealRecipeRouteImport } from './routes/api/public/meal-recipe'
 import { Route as ApiPublicMealWeekRouteImport } from './routes/api/public/meal-week'
+import { Route as ApiPublicRecipeDraftRouteImport } from './routes/api/public/recipe-draft'
+import { Route as ApiPublicRecipeStepsRouteImport } from './routes/api/public/recipe-steps'
 import { Route as ApiPublicTrainingWeekRouteImport } from './routes/api/public/training-week'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
@@ -54,6 +56,16 @@ const ApiPublicMealWeekRoute = ApiPublicMealWeekRouteImport.update({
   path: '/api/public/meal-week',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRecipeDraftRoute = ApiPublicRecipeDraftRouteImport.update({
+  id: '/api/public/recipe-draft',
+  path: '/api/public/recipe-draft',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRecipeStepsRoute = ApiPublicRecipeStepsRouteImport.update({
+  id: '/api/public/recipe-steps',
+  path: '/api/public/recipe-steps',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrainingWeekRoute = ApiPublicTrainingWeekRouteImport.update({
   id: '/api/public/training-week',
   path: '/api/public/training-week',
@@ -73,6 +85,8 @@ export interface FileRoutesByFullPath {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
+  '/api/public/recipe-draft': typeof ApiPublicRecipeDraftRoute
+  '/api/public/recipe-steps': typeof ApiPublicRecipeStepsRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -84,6 +98,8 @@ export interface FileRoutesByTo {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
+  '/api/public/recipe-draft': typeof ApiPublicRecipeDraftRoute
+  '/api/public/recipe-steps': typeof ApiPublicRecipeStepsRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -96,6 +112,8 @@ export interface FileRoutesById {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/meal-recipe': typeof ApiPublicMealRecipeRoute
   '/api/public/meal-week': typeof ApiPublicMealWeekRoute
+  '/api/public/recipe-draft': typeof ApiPublicRecipeDraftRoute
+  '/api/public/recipe-steps': typeof ApiPublicRecipeStepsRoute
   '/api/public/training-week': typeof ApiPublicTrainingWeekRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -109,6 +127,8 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/meal-recipe'
     | '/api/public/meal-week'
+    | '/api/public/recipe-draft'
+    | '/api/public/recipe-steps'
     | '/api/public/training-week'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +140,8 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/meal-recipe'
     | '/api/public/meal-week'
+    | '/api/public/recipe-draft'
+    | '/api/public/recipe-steps'
     | '/api/public/training-week'
     | '/api/public/version'
   id:
@@ -131,6 +153,8 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/meal-recipe'
     | '/api/public/meal-week'
+    | '/api/public/recipe-draft'
+    | '/api/public/recipe-steps'
     | '/api/public/training-week'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
@@ -143,6 +167,8 @@ export interface RootRouteChildren {
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicMealRecipeRoute: typeof ApiPublicMealRecipeRoute
   ApiPublicMealWeekRoute: typeof ApiPublicMealWeekRoute
+  ApiPublicRecipeDraftRoute: typeof ApiPublicRecipeDraftRoute
+  ApiPublicRecipeStepsRoute: typeof ApiPublicRecipeStepsRoute
   ApiPublicTrainingWeekRoute: typeof ApiPublicTrainingWeekRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -198,6 +224,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMealWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/recipe-draft': {
+      id: '/api/public/recipe-draft'
+      path: '/api/public/recipe-draft'
+      fullPath: '/api/public/recipe-draft'
+      preLoaderRoute: typeof ApiPublicRecipeDraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/recipe-steps': {
+      id: '/api/public/recipe-steps'
+      path: '/api/public/recipe-steps'
+      fullPath: '/api/public/recipe-steps'
+      preLoaderRoute: typeof ApiPublicRecipeStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/training-week': {
       id: '/api/public/training-week'
       path: '/api/public/training-week'
@@ -223,6 +263,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicMealRecipeRoute: ApiPublicMealRecipeRoute,
   ApiPublicMealWeekRoute: ApiPublicMealWeekRoute,
+  ApiPublicRecipeDraftRoute: ApiPublicRecipeDraftRoute,
+  ApiPublicRecipeStepsRoute: ApiPublicRecipeStepsRoute,
   ApiPublicTrainingWeekRoute: ApiPublicTrainingWeekRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

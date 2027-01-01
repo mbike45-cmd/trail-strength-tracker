@@ -105,9 +105,9 @@ function WeekBlock({ week, units, today }: { week: WeekSummary; units: Units; to
 }
 
 type HomeRowProps = {
-  href: "/progress" | "/steps" | "/meals" | "/meal-plan" | "/plan";
+  href: "/progress" | "/steps" | "/meals" | "/meal-plan" | "/recipes" | "/plan";
   tone: Tone;
-  icon: "chart.bar" | "figure.walk" | "fork.knife" | "sparkles" | "calendar";
+  icon: "chart.bar" | "figure.walk" | "fork.knife" | "sparkles" | "books.vertical" | "calendar";
   title: string;
   detail: string;
 };
@@ -144,7 +144,7 @@ export default function Home() {
 }
 
 function HomeScreen() {
-  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal, recentDays } = useStore();
+  const { workouts, meals, units, loaded, plan, goal, daysPerWeek, mealPlan, steps, stepGoal, recentDays, recipeDraft, recipes } = useStore();
   const stepsStatus = useSteps().status;
   const colors = useThemeColors();
   const tone = useTone("workout");
@@ -271,6 +271,19 @@ function HomeScreen() {
                 mealPlan
                   ? `${styleSummary(mealPlan.styles)} · about ${formatNumber(mealPlan.calories, 0)} cal a day`
                   : "Low-calorie meals from foods you like"
+              }
+            />
+            <HomeRow
+              href="/recipes"
+              tone="ideas"
+              icon="books.vertical"
+              title="Ask for a recipe"
+              detail={
+                recipeDraft
+                  ? `Continue: ${recipeDraft.base?.name ?? recipeDraft.question}`
+                  : recipes.length
+                    ? `${recipes.length} saved ${recipes.length === 1 ? "recipe" : "recipes"}`
+                    : "Any dish, fitted to how you eat"
               }
             />
             <HomeRow

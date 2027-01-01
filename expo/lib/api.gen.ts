@@ -13,6 +13,39 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface DraftRecipeInput {
+  question: string;
+  /**
+   * @maxItems 10
+   */
+  needs?: string[];
+  notes?: string;
+  servings?: number;
+  current?: {
+    name: string;
+    /**
+     * @maxItems 40
+     */
+    ingredients: string[];
+  };
+  change?: string;
+}
+export interface DraftRecipeOutput {
+  name: string;
+  summary: string;
+  note: string;
+  servings: number;
+  minutes: number;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  ingredients: string[];
+}
+export function draftRecipe(input: DraftRecipeInput): Promise<DraftRecipeOutput> {
+  return api.post<DraftRecipeOutput>(`/api/public/recipe-draft`, input);
+}
+
 export interface SuggestMealRecipeInput {
   name: string;
   portion: string;
@@ -92,4 +125,35 @@ export interface SuggestTrainingWeekOutput {
 }
 export function suggestTrainingWeek(input: SuggestTrainingWeekInput): Promise<SuggestTrainingWeekOutput> {
   return api.post<SuggestTrainingWeekOutput>(`/api/public/training-week`, input);
+}
+
+export interface WriteRecipeStepsInput {
+  name: string;
+  servings: number;
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  ingredients: string[];
+  /**
+   * @maxItems 10
+   */
+  needs?: string[];
+  notes?: string;
+  /**
+   * @maxItems 20
+   */
+  kept?: string[];
+  /**
+   * @maxItems 20
+   */
+  current?: string[];
+  change?: string;
+}
+export interface WriteRecipeStepsOutput {
+  minutes: number;
+  steps: string[];
+}
+export function writeRecipeSteps(input: WriteRecipeStepsInput): Promise<WriteRecipeStepsOutput> {
+  return api.post<WriteRecipeStepsOutput>(`/api/public/recipe-steps`, input);
 }
