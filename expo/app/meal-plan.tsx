@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, suggestMealWeek } from "@/lib/api.gen";
+import { usePro } from "@/lib/billing";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -124,6 +125,7 @@ export default function MealPlanScreen() {
   const header = useHeader();
   const toast = useToast();
   const c = useThemeColors();
+  const { locked } = usePro();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [dayName, setDayName] = useState(() => weekdayName(new Date()));
@@ -138,6 +140,11 @@ export default function MealPlanScreen() {
     const invalid = prefsProblem(prefs);
     if (invalid) {
       setProblem(invalid);
+      return;
+    }
+    // AI meal weeks are part of Cairn Pro; a week already on the phone stays readable.
+    if (locked) {
+      router.push("/pro");
       return;
     }
     if (!session) {
@@ -318,7 +325,9 @@ export default function MealPlanScreen() {
       <View className="bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable} className="gap-stack">
           {problem ? <Text className="text-center text-[15px] text-destructive">{problem}</Text> : null}
-          {!problem && !loading && !session ? (
+          {!problem && locked ? (
+            <Text className="text-center text-[13px] text-muted-foreground">Meal weeks are part of Cairn Pro. Logging meals stays free.</Text>
+          ) : !problem && !loading && !session ? (
             <Text className="text-center text-[13px] text-muted-foreground">You'll sign in first. Logging meals never needs an account.</Text>
           ) : null}
           <Button tone="ideas" className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>

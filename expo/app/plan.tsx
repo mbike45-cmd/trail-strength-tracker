@@ -10,11 +10,13 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, suggestTrainingWeek } from "@/lib/api.gen";
+import { usePro } from "@/lib/billing";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { historyForPlan, type PlanDay } from "@/lib/plan";
-import { setGoal, setPlan, useStore } from "@/lib/store";
+import { FREE_PLAN_DAYS, nextFreePlan } from "@/lib/pro";
+import { markFreePlan, setGoal, setPlan, useStore } from "@/lib/store";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -88,6 +90,8 @@ export default function PlanScreen() {
   const header = useHeader();
   const c = useThemeColors();
   const toast = useToast();
+  const { locked } = usePro();
+  const nextFree = locked ? nextFreePlan(store.freePlanAt, new Date()) : null;
   const [goal, setGoalText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -103,6 +107,11 @@ export default function PlanScreen() {
       return;
     }
     setGoal(trimmed, store.daysPerWeek);
+    // Without Pro, one new week in FREE_PLAN_DAYS days.
+    if (nextFree) {
+      router.push("/pro");
+      return;
+    }
     if (!session) {
       router.push("/sign-in");
       return;
@@ -113,6 +122,7 @@ export default function PlanScreen() {
       const week = await suggestTrainingWeek({ goal: trimmed, daysPerWeek: store.daysPerWeek, units: store.units, workouts: shared });
       const previous = store.plan;
       setPlan({ ...week, goal: trimmed, createdAt: new Date().toISOString() });
+      if (locked) markFreePlan(new Date());
       success();
       // A new week replaces the old one and any edits made to it, so it can be brought back.
       if (previous) toast.show({ message: "New week ready", action: { label: "Undo", onPress: () => setPlan(previous) } });
@@ -200,8 +210,14 @@ export default function PlanScreen() {
       <View className="bg-background px-margin pt-item" style={{ paddingBottom: insets.bottom + space.item }}>
         <View style={readable} className="gap-stack">
           {problem ? <Text className="text-center text-[15px] text-destructive">{problem}</Text> : null}
-          {!problem && !loading && !session ? (
+          {!problem && nextFree ? (
+            <Text className="text-center text-[13px] text-muted-foreground">
+              {`Your next free week is on ${nextFree.toLocaleDateString(undefined, { month: "long", day: "numeric" })}. Cairn Pro has no limit.`}
+            </Text>
+          ) : !problem && !loading && !session ? (
             <Text className="text-center text-[13px] text-muted-foreground">You'll sign in first. Logging workouts never needs an account.</Text>
+          ) : !problem && locked ? (
+            <Text className="text-center text-[13px] text-muted-foreground">{`Free: one new week every ${FREE_PLAN_DAYS} days. Cairn Pro has no limit.`}</Text>
           ) : null}
           <Button tone="plan" className="min-h-[56px] rounded-card" disabled={busy || loading} style={{ opacity: busy ? 0.5 : 1 }} onPress={run}>
             {busy ? "Writing your week…" : plan ? "Suggest a new week" : "Suggest my week"}

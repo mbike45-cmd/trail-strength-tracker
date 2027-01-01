@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_PREFS, type MealPlan, type MealPrefs } from "./meal-plan";
 import type { Meal, SavedFood } from "./meals";
 import type { Plan } from "./plan";
+import type { ProSource } from "./pro";
 import { DEFAULT_ASK, type RecipeAsk, type RecipeDraft, type SavedRecipe } from "./recipes";
 import { DEFAULT_STEP_GOAL, mergeSteps, type StepDays } from "./steps";
 import type { Units, Workout, WorkoutType } from "./workouts";
@@ -40,10 +41,19 @@ export type State = {
   recipeDraft: RecipeDraft | null;
   /** Recipes the person finished building. */
   recipes: SavedRecipe[];
+  /** How this phone's Google account last proved it owns Cairn Pro; kept so Pro still works when the store can't be reached. */
+  pro: ProSource | null;
+  /** When the last training week was written on the free allowance. */
+  freePlanAt: string | null;
 };
 
-let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS, walkthroughSeen: false, recipeAsk: DEFAULT_ASK, recipeDraft: null, recipes: [] };
+let state: State = { loaded: false, workouts: [], meals: [], myFoods: [], units: "imperial", lastType: "hike", goal: "", daysPerWeek: 4, plan: null, mealPlan: null, mealPrefs: DEFAULT_PREFS, steps: {}, stepGoal: DEFAULT_STEP_GOAL, recentDays: RECENT_DAYS, walkthroughSeen: false, recipeAsk: DEFAULT_ASK, recipeDraft: null, recipes: [], pro: null, freePlanAt: null };
 const listeners = new Set<() => void>();
+let markLoaded: () => void = () => {};
+const loadedOnce = new Promise<void>((resolve) => (markLoaded = resolve));
+
+/** Resolves once what was saved on the phone has been read, so a late writer does not get overwritten by it. */
+export const whenLoaded = () => loadedOnce;
 
 function set(next: Partial<State>, persist = true) {
   state = { ...state, ...next };
@@ -94,7 +104,8 @@ AsyncStorage.getItem(KEY)
     }
     else set({ workouts: examples(), meals: exampleMeals(), loaded: true });
   })
-  .catch(() => set({ workouts: examples(), meals: exampleMeals(), loaded: true }, false));
+  .catch(() => set({ workouts: examples(), meals: exampleMeals(), loaded: true }, false))
+  .finally(() => markLoaded());
 
 /** The store as it is right now, for code that finishes after a wait and must not act on what it saw before. */
 export const getState = (): State => state;
@@ -229,4 +240,12 @@ export function deleteRecipe(id: string): SavedRecipe | undefined {
   const found = state.recipes.find((r) => r.id === id);
   set({ recipes: state.recipes.filter((r) => r.id !== id) });
   return found;
+}
+
+export function setPro(pro: ProSource | null) {
+  if (pro !== state.pro) set({ pro });
+}
+
+export function markFreePlan(now: Date) {
+  set({ freePlanAt: now.toISOString() });
 }

@@ -4,8 +4,10 @@ import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Group, useHeader } from "@/components/form";
+import { ProCard } from "@/components/pro-card";
 import { Stepper } from "@/components/native";
 import { Text } from "@/components/ui/Text";
+import { usePro } from "@/lib/billing";
 import { readable } from "@/lib/layout";
 import { setDaysPerWeek, useStore } from "@/lib/store";
 import { activityColors, scenery, space, useThemeColors } from "@/lib/theme";
@@ -133,6 +135,7 @@ export default function ProgressScreen() {
   const header = useHeader();
   const insets = useSafeAreaInsets();
   const { workouts, daysPerWeek } = useStore();
+  const { locked } = usePro();
   const [metric, setMetric] = useState<Metric>("days");
   const now = new Date();
   const trend = weeklyTrend(workouts, now, WEEKS);
@@ -168,6 +171,12 @@ export default function ProgressScreen() {
           </Group>
         </View>
 
+        {locked ? (
+          <View className="gap-item">
+            <Text className="ml-inset text-[22px] font-bold">Last {WEEKS} weeks</Text>
+            <ProCard title="The 8-week chart is part of Cairn Pro" detail="See your active days and training time week by week, and how often you reached your goal." />
+          </View>
+        ) : (
         <View className="gap-item">
           <Text className="ml-inset text-[22px] font-bold">Last {WEEKS} weeks</Text>
           <View className="flex-row gap-stack">
@@ -197,6 +206,7 @@ export default function ProgressScreen() {
             </Text>
           </View>
         </View>
+        )}
       </ScrollView>
     </View>
   );

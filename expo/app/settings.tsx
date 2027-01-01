@@ -6,6 +6,7 @@ import { Group, Stat, useHeader } from "@/components/form";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { links, openStore } from "@/components/update-prompt";
+import { usePro } from "@/lib/billing";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { space } from "@/lib/theme";
@@ -25,6 +26,7 @@ export default function SettingsScreen() {
   const toast = useToast();
   const router = useRouter();
   const store = links();
+  const { pro } = usePro();
 
   const rate = async () => {
     if (!(await openStore())) toast.show({ message: `Couldn't open ${store?.store ?? "the store"}. Open it yourself and search for Cairn.` });
@@ -55,6 +57,7 @@ export default function SettingsScreen() {
         contentContainerStyle={{ ...readable, padding: space.inset, paddingBottom: insets.bottom + space.group, gap: space.group }}
       >
         <Group>
+          <Row label={pro ? "Cairn Pro" : "Go Pro"} onPress={() => router.push("/pro")} />
           {store ? <Row label="Rate the app" onPress={() => void rate()} /> : null}
           {store ? <Row label="Share" onPress={() => void share()} /> : null}
           <Row label="Privacy policy" onPress={() => void privacy()} />

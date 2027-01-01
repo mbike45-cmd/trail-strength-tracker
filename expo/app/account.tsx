@@ -22,6 +22,7 @@ const PRIVACY = [
   "When you open the recipe for a suggested meal, that meal's name, amounts, calories and protein and your leave-out line are sent to an AI model to write it. The recipe is then kept on this phone.",
   "When you ask for a recipe, what you asked for, the dietary needs you ticked, your notes and the number of servings are sent to an AI model, along with the recipe as it is built and any change you ask for. The finished recipe is kept on this phone. The meals you logged are not sent.",
   "Samsung Health data is only read on this phone: your workouts when you import them, and your daily step totals once you turn on Steps. It is never uploaded.",
+  "Cairn Pro is bought through Google Play, which handles the payment. Cairn never sees your card details; it only asks Google Play whether your Google account has Cairn Pro, and keeps that answer on this phone.",
   "Deleting your account removes your email address from Cairn straight away.",
 ];
 

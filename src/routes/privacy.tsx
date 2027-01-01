@@ -112,6 +112,14 @@ function Privacy() {
         </p>
       </Section>
 
+      <Section title="Cairn Pro purchases">
+        <p>
+          Cairn Pro is bought through Google Play, which handles the payment. Cairn never sees your
+          card details. It only asks Google Play whether your Google account has Cairn Pro, and
+          keeps that answer on your phone.
+        </p>
+      </Section>
+
       <Section title="The AI features">
         <p>
           These run only when you tap the button for them while signed in. Each request goes through

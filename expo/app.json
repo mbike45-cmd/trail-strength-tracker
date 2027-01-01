@@ -38,7 +38,8 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "android": {
       "package": "app.lovable.p7da4f321e72c47cd871f0c9fe06af4b5",
@@ -48,7 +49,8 @@
         "android.permission.health.READ_ELEVATION_GAINED",
         "android.permission.health.READ_FLOORS_CLIMBED",
         "android.permission.health.READ_TOTAL_CALORIES_BURNED",
-        "android.permission.health.READ_STEPS"
+        "android.permission.health.READ_STEPS",
+        "com.android.vending.BILLING"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
