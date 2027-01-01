@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { cleanBarcode, convertAmount, measuresFor, portionBy, servingGrams, dayTotals, findSavedFood, foodFromOpenFoodFacts, foodsFromSearch, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
+import { cleanBarcode, convertAmount, mealStart, measuresFor, portionBy, servingGrams, dayTotals, findSavedFood, foodFromOpenFoodFacts, foodsFromSearch, mealsByDay, openFoodFactsFields, portion, savedAsFood, searchFoods, shareProblem, slotForHour, type Meal, type SavedFood } from "./meals";
 
 const meal = (over: Partial<Meal>): Meal => ({ id: "m", date: new Date(2026, 11, 11, 12).toISOString(), slot: "lunch", name: "Soup", calories: 300, protein: 10, carbs: 30, fat: 8, ...over });
 
@@ -153,4 +153,12 @@ test("switching the measure keeps the same amount of food", () => {
   expect(convertAmount(yogurt, 1, "serving", "g")).toBe(170);
   expect(convertAmount(yogurt, 170, "g", "oz")).toBe(6);
   expect(convertAmount(yogurt, 85, "g", "serving")).toBe(0.5);
+});
+
+test("another item for a logged meal starts on that meal and day", () => {
+  const now = new Date(2027, 0, 1, 19);
+  const logged = new Date(2026, 11, 30, 8).toISOString();
+  expect(mealStart("breakfast", logged, now)).toEqual({ slot: "breakfast", date: new Date(logged) });
+  expect(mealStart(undefined, undefined, now)).toEqual({ slot: "dinner", date: now });
+  expect(mealStart("brunch", "not a date", now)).toEqual({ slot: "dinner", date: now });
 });

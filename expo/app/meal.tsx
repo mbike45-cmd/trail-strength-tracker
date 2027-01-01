@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SymbolView } from "expo-symbols";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
 
 import { Field, Group, useHeader } from "@/components/form";
 import { DateField, SegmentedControl, Toggle } from "@/components/native";
@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { searchFoodDatabase } from "@/lib/food-lookup";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { convertAmount, findSavedFood, MEASURE_LABEL, measuresFor, MIN_FOOD_QUERY, portionBy, SLOT_LABEL, slotForHour, SLOTS, type Food, type Meal, type MealSlot, type Measure, type Nutrition } from "@/lib/meals";
+import { convertAmount, findSavedFood, mealStart, MEASURE_LABEL, measuresFor, MIN_FOOD_QUERY, portionBy, SLOT_LABEL, SLOTS, type Food, type Meal, type MealSlot, type Measure, type Nutrition } from "@/lib/meals";
 import { deleteMeal, newId, saveFood, saveMeal, useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -35,14 +35,14 @@ function readFood(raw: string | undefined): Food | undefined {
 }
 
 export default function MealScreen() {
-  const { id, food, barcode } = useLocalSearchParams<{ id?: string; food?: string; barcode?: string }>();
+  const { id, food, barcode, slot, date } = useLocalSearchParams<{ id?: string; food?: string; barcode?: string; slot?: string; date?: string }>();
   const { loaded, meals } = useStore();
   const header = useHeader();
   const existing = id ? meals.find((m) => m.id === id) : undefined;
   return (
     <>
       <Stack.Screen options={{ ...header, title: id ? "Edit meal" : "Log meal" }} />
-      {loaded ? <MealForm existing={existing} initialFood={readFood(food)} barcode={barcode} /> : <View className="flex-1 bg-background" />}
+      {loaded ? <MealForm existing={existing} initialFood={readFood(food)} initialBarcode={barcode} slot={slot} date={date} /> : <View className="flex-1 bg-background" />}
     </>
   );
 }
@@ -87,7 +87,12 @@ function ResultSkeleton() {
   );
 }
 
-function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefined; initialFood: Food | undefined; barcode: string | undefined }) {
+const EMPTY = { name: "", amount: "", measure: "serving", calories: "", protein: "", carbs: "", fat: "" } as const;
+
+function MealForm({ existing, initialFood, initialBarcode, slot, date }: { existing: Meal | undefined; initialFood: Food | undefined; initialBarcode: string | undefined; slot: string | undefined; date: string | undefined }) {
+  const scroller = useRef<ScrollViewInstance>(null);
+  // The barcode belongs to the first item only; the next item added to the meal starts without one.
+  const [barcode, setBarcode] = useState(initialBarcode);
   const router = useRouter();
   const toast = useToast();
   const c = useThemeColors();
@@ -96,9 +101,10 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
   const [search, setSearch] = useState<Search>({ state: "idle" });
   const [d, setD] = useState<Draft>(() => {
     const start = food ? startFor(food) : undefined;
+    const begin = mealStart(slot, date, new Date());
     return {
-      slot: existing?.slot ?? slotForHour(new Date().getHours()),
-      date: existing ? new Date(existing.date) : new Date(),
+      slot: existing?.slot ?? begin.slot,
+      date: existing ? new Date(existing.date) : begin.date,
       name: existing?.name ?? food?.name ?? "",
       amount: start ? String(start.amount) : "",
       measure: start?.measure ?? "serving",
@@ -146,11 +152,12 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
     else router.replace("/meals");
   };
 
-  const save = () => {
+  // Saves what is on the form; false when it can't be saved yet.
+  const store = (): boolean => {
     const name = d.name.trim();
     if (!name) {
       setProblem("Name what you ate.");
-      return;
+      return false;
     }
     const meal: Meal = {
       id: existing?.id ?? newId(),
@@ -171,8 +178,26 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
       saveFood({ id: newId(), name, barcode: meal.barcode, serving: "", per: { calories, protein, carbs, fat } });
     }
     success();
-    toast.show({ message: existing ? "Changes saved" : kept ? `${SLOT_LABEL[meal.slot]} logged and saved to your foods` : `${SLOT_LABEL[meal.slot]} logged`, symbol: "checkmark.circle.fill" });
-    leave();
+    toast.show({ message: existing ? "Changes saved" : kept ? `${name} logged and saved to your foods` : `${name} added to ${SLOT_LABEL[meal.slot].toLowerCase()}`, symbol: "checkmark.circle.fill" });
+    return true;
+  };
+  const save = () => {
+    if (store()) leave();
+  };
+  // Saves this item and clears the form for the next one in the same meal and day.
+  const saveAndAddAnother = () => {
+    if (!store()) return;
+    setFood(undefined);
+    setBarcode(undefined);
+    setKeep(false);
+    setSearch({ state: "idle" });
+    setD((prev) => ({ ...prev, ...EMPTY }));
+    scroller.current?.scrollTo({ y: 0, animated: true });
+  };
+  // From a logged item: a new, separate item for the same meal and day, leaving this one as it is.
+  const addToMeal = () => {
+    if (!existing) return;
+    router.replace({ pathname: "/meal", params: { slot: existing.slot, date: existing.date } });
   };
 
   const remove = () => {
@@ -192,6 +217,7 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <ScrollView
+        ref={scroller}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
@@ -219,7 +245,14 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
             <DateField label="Date" value={d.date} onChange={(date) => set({ date })} />
           </View>
         </Group>
-        {existing ? null : (
+        {existing ? (
+          <Group footer={`Logs a separate item under the same ${SLOT_LABEL[existing.slot].toLowerCase()}. ${existing.name} stays as it is.`}>
+            <Pressable accessibilityRole="button" onPress={addToMeal} className="min-h-[52px] flex-row items-center gap-item px-inset active:bg-secondary">
+              <SymbolView {...symbolProps("plus")} size={20} tintColor={c.primary} />
+              <Text className="flex-1 text-[17px] text-primary">Add another item to this meal</Text>
+            </Pressable>
+          </Group>
+        ) : (
           <Group footer={searchFooter(search)}>
             <Pressable
               accessibilityRole="button"
@@ -273,6 +306,9 @@ function MealForm({ existing, initialFood, barcode }: { existing: Meal | undefin
             </Button>
           ) : (
             <>
+              <Button tone="meal" variant="tinted" className="min-h-[56px] rounded-card" onPress={saveAndAddAnother}>
+                Save and add another item
+              </Button>
               {myFoods.length && !food ? (
                 <Button variant="ghost" className="min-h-[48px] rounded-card" onPress={() => router.replace("/foods")}>
                   Pick from my foods

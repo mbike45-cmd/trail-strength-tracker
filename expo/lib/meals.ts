@@ -56,6 +56,13 @@ export function slotForHour(hour: number): MealSlot {
   return "snack";
 }
 
+/** Where a new entry starts when it is added to a meal already logged: that meal and that day. Anything unreadable falls back to now. */
+export function mealStart(slot: string | undefined, date: string | undefined, now: Date): { slot: MealSlot; date: Date } {
+  const known = SLOTS.find((s) => s.value === slot)?.value;
+  const day = date ? new Date(date) : now;
+  return { slot: known ?? slotForHour(now.getHours()), date: Number.isNaN(day.getTime()) ? now : day };
+}
+
 /** The digits of a barcode however it was typed or scanned, or "" when it is not a product barcode (8 to 14 digits). */
 export function cleanBarcode(text: string): string {
   const digits = text.replace(/\D/g, "");
